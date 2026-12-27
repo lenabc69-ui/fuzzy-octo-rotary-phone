@@ -1,0 +1,28 @@
+// Cases found while reviewing the first version.
+import {test,eq,ok} from './harness.js';
+import {evaluate} from '../app/js/engine/levels.js';
+import {exerciseMap} from '../app/js/content/exercises.js';
+import {CALISTHENICS} from '../app/js/content/program.js';
+import {fresh,importText,exportText} from '../app/js/store.js';
+import {startDraft,done,skip,changeStep,finish,unanswered,correct,back} from '../app/js/engine/player.js';
+import {drops} from '../app/js/engine/insight.js';
+import {buildSession} from '../app/js/engine/session.js';
+const map=exerciseMap([]),e=(date,step,pain,sets=[6,6,6])=>({date,step,planned:3,sets,rir:2,pain,light:'green'});
+test('after stepping down for pain, it does not ask again',()=>eq(evaluate(map.pike,2,[e('2027-01-04',3,1)]).move,'stay'));
+test('two painful sessions still stop the exercise after a step down',()=>eq(evaluate(map.pike,2,[e('2027-01-04',3,1),e('2027-01-08',2,1)]).move,'stop'));
+test('a pain-free session after bringing an exercise back is not stopped',()=>eq(evaluate(map.pike,0,[e('2027-01-04',1,1),e('2027-01-08',1,1),e('2027-02-01',0,0)]).move,'stay'));
+test('and it is not stopped again right after coming back',()=>eq(evaluate(map.pike,0,[e('2027-01-04',1,1),e('2027-01-08',1,1)]).move,'stay'));
+const bad=(n,f)=>test('damaged backup refused: '+n,()=>{const s=fresh();f(s);let t='';try{importText(exportText(s))}catch(x){t=x.message}ok(/damaged/.test(t),'accepted')});
+bad('exercise without sets',s=>s.logs.push({id:'1',date:'2027-01-04',items:[{ex:'pike'}]}));
+bad('program without sessions',s=>s.programs.push({}));
+bad('active program without weeks',s=>{s.active={programId:'calisthenics12',start:'2027-01-04',breaks:[]}});
+bad('test without results',s=>s.tests.push({date:'2027-01-04'}));
+bad('mobility check without values',s=>s.mobility.checks.push({date:'2027-01-04'}));
+bad('open session without steps',s=>{s.draft={i:0}});
+bad('exercise without steps',s=>s.exercises.push({id:'x',name:'X'}));
+test('sets done before a version change keep their own step',()=>{const it=n=>({t:'set',ex:'hollow',step:1,set:n,of:2,lo:20,hi:30,unit:'s',target:20,rest:0,last:n===2});const d=startDraft({name:'x',version:30,items:[it(1),it(2)]},{date:'2027-01-04'},0);done(d,30,0);skip(d,0);changeStep(d,'hollow',2,map);done(d,10,0);eq(finish(d,0).items.map(i=>[i.ex,i.step,i.sets]),[['hollow',1,[30]],['hollow',2,[10]]]);eq(unanswered(d),['hollow'])});
+test('exercises on their default step count towards a lighter week',()=>eq(drops({...fresh(),logs:['2027-01-04','2027-01-08'].map(date=>({date,items:[{ex:'row',step:1,planned:3,sets:[5,5,5],rir:1,pain:0}]}))},map,'2027-01-09'),1));
+test('a swap never puts an exercise in a session twice',()=>{const b=buildSession(CALISTHENICS,'A',{version:30,week:5,map,levels:{},history:()=>[],swaps:{pike:'kbpress'}});eq(b.items.filter(i=>i.ex==='kbpress'&&i.last).length,1);ok(b.items.some(i=>i.ex==='pike'))});
+const three=()=>{const it=n=>({t:'set',ex:'hollow',step:1,set:n,of:3,lo:20,hi:30,unit:'s',target:20,rest:60,last:n===3});return startDraft({name:'x',version:30,items:[it(1),it(2),it(3)]},{date:'2027-01-04'},0)};
+test('the version can change during a rest, and the set just done can still be corrected',()=>{const d=three();done(d,30,0);changeStep(d,'hollow',2,map);eq(d.res.hollow.sets,[30]);correct(d,28);skip(d,0);done(d,10,0);skip(d,0);done(d,9,0);eq(finish(d,0).items.map(i=>[i.step,i.sets,i.planned]),[[1,[28],1],[2,[10,9],2]])});
+test('redoing a set at another version does not log it twice',()=>{const d=three();done(d,30,0);back(d,0);changeStep(d,'hollow',2,map);done(d,10,0);eq(finish(d,0).items.map(i=>[i.step,i.sets]),[[2,[10]]])});

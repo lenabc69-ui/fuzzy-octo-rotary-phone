@@ -1,0 +1,30 @@
+import {test,eq,ok} from './harness.js';
+import {fresh,validate,exportText,importText,createStore} from '../app/js/store.js';
+import {historyOf,suggestions,weekSummary,drops} from '../app/js/engine/insight.js';
+import {exerciseMap} from '../app/js/content/exercises.js';
+const mem=()=>{const m={};return {getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},m}};
+const throws=f=>{try{f();return false}catch(e){return e.message}};
+
+test('starts empty',()=>eq(createStore(mem()).get().logs.length,0));
+test('keeps data between visits',()=>{const b=mem();createStore(b).update(s=>{s.logs.push({id:'1',date:'2027-01-04',kind:'sport',title:'Run',minutes:20})});eq(createStore(b).get().logs[0].title,'Run')});
+test('a backup restores everything',()=>{const s=fresh();s.sleep['2027-01-04']={hours:7,quality:4};s.logs.push({id:'1',date:'2027-01-04',kind:'sport',title:'<b>Run & swim</b>',minutes:20});eq(importText(exportText(s)),s)});
+test('a file that is not JSON is refused',()=>ok(/backup/.test(throws(()=>importText('hello')))));
+test('another app’s file is refused',()=>ok(/backup/.test(throws(()=>importText('{"a":1}')))));
+test('a backup with broken logs is refused',()=>{const s=fresh();s.logs='x';ok(throws(()=>importText(JSON.stringify({app:'training',data:s}))))});
+test('a backup from a newer version is refused',()=>{const s=fresh();s.v=99;ok(/newer/.test(throws(()=>importText(JSON.stringify({app:'training',data:s})))))});
+test('missing parts of an old backup are filled in',()=>{const s=fresh();delete s.checks;ok(validate(s).checks)});
+test('damaged saved data is kept aside, not lost',()=>{const b=mem();b.setItem('training.v1','{oops');const st=createStore(b);eq(st.get().logs.length,0);eq(b.getItem('steady.p.p1.damaged'),'{oops');eq(b.getItem('training.v1'),'{oops');ok(st.damaged)});
+test('a full phone reports it instead of crashing',()=>{const b=mem();const st=createStore(b);b.setItem=()=>{throw new Error('quota')};st.update(s=>{s.settings.sound=false});ok(st.saveFailed)});
+test('clear removes everything',()=>{const b=mem(),st=createStore(b);st.update(s=>{s.logs.push({id:'1',date:'2027-01-04',kind:'sport'})});st.clear();eq(st.get().logs.length,0)});
+
+const map=exerciseMap([]);
+const log=(date,sets,o={})=>({id:date,date,kind:'program',program:'calisthenics12',ref:'A',light:'green',items:[{ex:'pike',step:1,planned:3,sets,rir:2,pain:0}],...o});
+const S=(logs,sleep={})=>({...fresh(),logs,sleep});
+test('history reads sleep from the same day',()=>eq(historyOf(S([log('2027-01-04',[8,8,8])],{'2027-01-04':{hours:5}}),'pike')[0].sleep,5));
+test('history is in date order',()=>eq(historyOf(S([log('2027-01-11',[8]),log('2027-01-04',[7])]),'pike').map(e=>e.sets[0]),[7,8]));
+test('two good sessions make one suggestion',()=>{const s=S([log('2027-01-04',[8,8,8]),log('2027-01-11',[8,8,8])]);s.levels={pike:1};eq(suggestions(s,map).map(x=>[x.ex,x.move]),[['pike','up']])});
+test('“wait” hides the suggestion until the next session',()=>{const s=S([log('2027-01-04',[8,8,8]),log('2027-01-11',[8,8,8])]);s.levels={pike:1};s.waited={pike:'2027-01-11'};eq(suggestions(s,map).length,0)});
+test('a skipped exercise leaves no history',()=>eq(historyOf(S([log('2027-01-04',[])]),'pike').length,0));
+test('week summary counts sessions and minutes',()=>eq(weekSummary(S([log('2027-01-04',[8],{minutes:30}),{id:'x',date:'2027-01-05',kind:'sport',minutes:45}]),'2027-01-04'),{main:1,other:1,minutes:75}));
+test('drops counts exercises heading down this week',()=>eq(drops(S([log('2027-01-04',[4,4,4]),log('2027-01-11',[4,4,3])]),map,'2027-01-12'),1));
+test('a change made in another tab is picked up, not overwritten',()=>{const b=mem(),one=createStore(b),two=createStore(b);one.update(s=>{s.logs.push({id:'1',date:'2027-01-04',kind:'sport'})});two.reload();two.update(s=>{s.settings.sound=false});eq(createStore(b).get().logs.length,1)});
