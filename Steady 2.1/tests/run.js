@@ -1,0 +1,14 @@
+import './engine.test.js';
+import './content.test.js';
+import './store.test.js';
+import './player.test.js';
+import './today.test.js';
+import './review.test.js';
+import './profiles.test.js';
+import './workouts.test.js';
+import './programs.test.js';
+import './share.test.js';
+import './calendar.test.js';
+import './motion.test.js';
+import {done} from './harness.js';
+done();

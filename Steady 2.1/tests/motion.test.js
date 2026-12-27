@@ -1,0 +1,15 @@
+import {test,ok,eq} from './harness.js';
+import {MOTIONS,NAMES,BY_POSE} from '../app/js/content/motions.js';
+import {POSES} from '../app/js/content/poses.js';
+import {EXERCISES} from '../app/js/content/exercises.js';
+import {motionOf,framesOf} from '../app/js/engine/motion.js';
+const len=a=>{const o=[];for(let i=2;i<a.length;i+=2)o.push(Math.hypot(a[i]-a[i-2],a[i+1]-a[i-1]));return o};
+test('every movement keeps the same lines from start to end',()=>{for(const [k,m] of Object.entries(MOTIONS)){ok(m.f.length>1,k);for(const x of m.f){eq(x.l.map(a=>a.length),m.f[0].l.map(a=>a.length),k);eq((x.c||[]).length,(m.f[0].c||[]).length,k+' weights')}}});
+test('arms and legs keep their length while moving',()=>{const bad=[];for(const [k,m] of Object.entries(MOTIONS)){if(m.flat)continue;const L=framesOf(k,'stand').list;L[0].l.forEach((_,i)=>{const all=L.map(x=>len(x.l[i]));all[0].forEach((_,j)=>{const v=all.map(a=>a[j]),r=Math.max(...v)/Math.min(...v);if(r>1.35&&Math.max(...v)-Math.min(...v)>5.5)bad.push(`${k} line ${i} part ${j}: ${Math.min(...v).toFixed(0)} to ${Math.max(...v).toFixed(0)}`)})})}eq(bad,[])});
+test('the figure stays in the picture and on the floor',()=>{const bad=new Set();for(const k of Object.keys(MOTIONS))for(const x of framesOf(k,'stand').list)for(const a of x.l)a.forEach((v,i)=>{if(!Number.isFinite(v)||(i%2?v>76||v<-9:v<1||v>119))bad.add(`${k} ${i%2?'y':'x'} ${v.toFixed(0)}`)});eq([...bad],[])});
+test('a round ends where it starts',()=>{for(const k of Object.keys(MOTIONS)){const L=framesOf(k,'stand').list;eq(L[0].l.map(a=>a.map(Math.round)),L[L.length-1].l.map(a=>a.map(Math.round)),k)}});
+test('names and drawings point to real movements, and none is forgotten',()=>{const used=new Set([...NAMES.map(n=>n[1]),...Object.values(BY_POSE)]);for(const k of used)ok(MOTIONS[k],k);for(const k of Object.keys(MOTIONS))ok(used.has(k),k);for(const p of Object.keys(BY_POSE))ok(POSES[p],p)});
+test('every counted exercise moves',()=>{for(const x of EXERCISES)if(x.steps.every(s=>s.unit==='reps'))ok(motionOf(x.name,x.pose),x.name)});
+test('holds stay holds',()=>{for(const n of ['Plank','Forearm plank','Side plank, left','Wall sit','Down dog','Deep squat','Child’s pose','Lie still','Hollow hold','Superman holds','Warrior 2, left','Rest'])eq(motionOf(n,'pushup'),null,n);const {list}=framesOf(null,'pushup');ok(list.length>2)});
+test('push-ups, squats and dead bugs get their own movement',()=>{eq([motionOf('Slow push-ups','pushup'),motionOf('Knee push-ups','kneepush'),motionOf('Squats','squat'),motionOf('Toe taps','deadbug'),motionOf('Reverse lunges with weight','lungew'),motionOf('Kettlebell swings','hinge'),motionOf('Leg swings, left','legswing')],['pushup','kneepush','squat','toetaps','wlunge','swing','legswing'])});
+test('your own counted exercise moves like its drawing, a timed one holds',()=>{eq(motionOf('Léna special','squat',true),'squat');eq(motionOf('Léna special','squat',false),null)});

@@ -1,0 +1,88 @@
+// The nine disciplines. Each theme lists its movements at three levels; engine/compose.js turns them into 10, 20, 30 or 45 minutes.
+// To add a theme: copy a block, change the id, the name and the movements (see moves.js).
+export const LEVELS={1:'Easy',2:'Medium',3:'Hard'};
+export const MINUTES=[10,20,30,45];
+const w=t=>t.trim().split(/\s+/);
+export const DISCIPLINES=[
+{id:'yoga',name:'Yoga',style:'flow',sec:{1:45,2:40,3:35},warm:w('child catcow thread'),cool:w('lietwist still'),themes:[
+ {id:'hips',name:'Hips and spine',pose:'pigeon',about:'Slow and low to the ground.',
+  1:w('downdog lunge halfsplit sphinx child butterfly hip90 bridgehold fig4 seatfold'),
+  2:w('downdog lunge halfsplit pigeon cobra downdog squathold lungerot seattwist butterfly bridgehold seatfold'),
+  3:w('downdog highlunge lungerot halfsplit pigeon plank cobra downdog squathold pancake boat tabletop bridgehold seatfold')},
+ {id:'flow',name:'Standing flow',pose:'warrior2',about:'On your feet, one breath per move.',
+  1:w('reach fold crescent chair warrior2 tree fold downdog cobra child warrior1 triangle fold'),
+  2:w('reach fold plank cobra downdog warrior1 warrior2 triangle chair fold highlunge downdog tree squathold'),
+  3:w('reach fold plank cobra downdog warrior1 warrior2 plank downdog highlunge warrior3 triangle chair sideplank crow boat bridgehold')}]},
+{id:'pilates',name:'Pilates',style:'flow',sec:{1:40,2:45,3:50},warm:w('breath catcow rollbridge'),cool:w('mermaid happy still'),themes:[
+ {id:'core',name:'Centre and back',pose:'hundred',about:'Small, precise work for your trunk.',
+  1:w('hundredeasy toetaps halfroll birddog rollbridge swan child heeltap spinestretch'),
+  2:w('hundred rollup legstretch rollbridge crisscross swan swim child saw fplank spinestretch'),
+  3:w('hundred rollup legstretch dblstretch crisscross bridge1 swan swim child teaser saw plank sideplank spinestretch')},
+ {id:'legs',name:'Hips and legs',pose:'sidekick',about:'Side-lying and bridge work. Kind to your wrists.',
+  1:w('rollbridge clam sidelift toetaps legcircle bridgehold child fig4'),
+  2:w('rollbridge legcircle clam sidekick sidelift bridge swim child legstretch fig4'),
+  3:w('hundred bridge1 legcircle sidekick sidelift clam swim child bridge teaser fig4')}]},
+{id:'calisthenics',name:'Calisthenics',style:'work',work:{1:[30,30],2:[40,20],3:[45,15]},warm:w('march shcircle catcow squatreach'),cool:w('hipflex chestwall breath'),themes:[
+ {id:'full',name:'Whole body',pose:'pushup',about:'Your own weight, at your own pace.',
+  1:w('sitstand wallpush bridge birddog revlunge invrow calf toetaps'),
+  2:w('squat kneepush revlunge superman bridge fplank splitsq invrow'),
+  3:w('tempo pushups splitsq superman pikepush bridge1 hollow bearwalk')},
+ {id:'upper',name:'Push and shoulders',pose:'pike',about:'Arms, shoulders and a steady trunk.',strong:true,
+  1:w('wallpush invrow wallslide birddog tablepush superman bear'),
+  2:w('tablepush invrow kneepush shtaps superman bear pikepush'),
+  3:w('pushups shtaps pikepush superman bearwalk plank pushups invrow')}]},
+{id:'stretching',name:'Stretching',style:'flow',sec:{1:45,2:60,3:75},warm:w('catcow squatreach'),cool:w('legsup still'),themes:[
+ {id:'legs',name:'Legs and hips',pose:'pancake',about:'Long, calm holds. Tension 5 out of 10.',
+  1:w('hipflex hamfloor butterfly calfst fig4 seatfold'),
+  2:w('hipflex halfsplit frog quad hamfloor butterfly fig4 seatfold'),
+  3:w('hipflex halfsplit frog pigeon pancake hamfloor squathold seatfold')},
+ {id:'back',name:'Back and shoulders',pose:'puppy',about:'For after a day at a desk.',
+  1:w('neck child puppy chestwall latst upperback wristst lietwist'),
+  2:w('puppy thread chestwall latst sphinx child neck upperback lietwist'),
+  3:w('puppy thread chestwall latst cobra tabletop child openbook wristst seatfold')}]},
+{id:'mobility',name:'Mobility',style:'flow',sec:{1:35,2:40,3:45},warm:w('catcow shcircle'),cool:w('child breath'),themes:[
+ {id:'hips',name:'Hips and ankles',pose:'squat',about:'Moving, not holding. For easier squats.',
+  1:w('hip90 ankle legswing hipcircle squatfold lungerot spinewave'),
+  2:w('hip90 lungerot ankle squatreach hipcircle legswing squatfold halfsplit'),
+  3:w('lungerot hip90 squatreach ankle hipcircle squatfold inchworm legswing pancake tabletop')},
+ {id:'spine',name:'Shoulders and spine',pose:'twist',about:'Loosens your back, shoulders and wrists.',
+  1:w('spinewave openbook wallslide shcircle wristrock thread crescent'),
+  2:w('spinewave wristrock openbook scappush wallslide thread puppy crescent'),
+  3:w('spinewave wristrock scappush openbook inchworm tabletop wallslide thread puppy downdog')}]},
+{id:'weights',name:'Weights',style:'work',work:{1:[30,30],2:[40,25],3:[45,20]},warm:w('march shcircle catcow squatreach'),cool:w('hipflex chestwall breath'),need:'a kettlebell or dumbbells',themes:[
+ {id:'full',name:'Whole body with weights',pose:'goblet',about:'One or two weights are enough.',
+  1:w('goblet row1 floorpress dead press wbridge'),
+  2:w('goblet row1 press dead wlunge floorpress curl carry'),
+  3:w('sqpress row1 dead wlunge floorpress swing goblet carry')},
+ {id:'legs',name:'Legs and back',pose:'hinge',about:'Hips, thighs and a strong back.',
+  1:w('dead goblet row1 wbridge calf carry'),
+  2:w('dead goblet row1 wlunge wbridge superman carry'),
+  3:w('swing goblet row1 rdl1 wlunge wbridge carry')}]},
+{id:'cardio',name:'Cardio at home',style:'work',work:{1:[30,30],2:[35,25],3:[40,20]},warm:w('march shcircle sidestep'),cool:w('march quad breath'),themes:[
+ {id:'quiet',name:'Quiet cardio',pose:'highknee',about:'No jumping. Your neighbours will not notice.',
+  1:w('march stepjack box sqreach sidestep kneedrive'),
+  2:w('stepjack kneedrive box sqreach stepback sidestep climbslow'),
+  3:w('sqreach climber box stepback kneedrive bearwalk sidestep revlunge')},
+ {id:'quick',name:'Quick intervals',pose:'jack',about:'Short efforts, real rests.',
+  1:w('march sitstand stepjack box kneedrive calf'),
+  2:w('jacks squat box skater climbslow hiknees'),
+  3:w('jacks climber sqjump box skater burpee hiknees')}]},
+{id:'core',name:'Core',style:'work',work:{1:[30,20],2:[35,20],3:[45,15]},warm:w('catcow rollbridge spinewave'),cool:w('child lietwist breath'),themes:[
+ {id:'front',name:'Front and sides',pose:'hollow',about:'Steady and slow beats fast.',
+  1:w('toetaps heeltap sideknee fplank crunch boatbent'),
+  2:w('deadbug fplank sideplank crisscross boatbent legraise'),
+  3:w('hollow sideplank legraise plank boat crisscross climbslow')},
+ {id:'deep',name:'Back and deep core',pose:'birddog',about:'For posture. Gentle on your neck.',
+  1:w('birddog bridge toetaps superman sideknee bear'),
+  2:w('birddog bridge1 deadbug superman sideplank bear'),
+  3:w('birddog bridge1 deadbug swim sideplank bearwalk hollow')}]},
+{id:'running',name:'Running and walking',style:'outside',themes:[
+ {id:'run',name:'Run and walk',pose:'run',about:'Timed intervals. Keep the phone in a pocket and follow the sounds.',
+  1:{on:['Easy run',60,'run','You could still talk.'],off:['Walk',120,'walk','Relax your shoulders.']},
+  2:{on:['Easy run',180,'run','You could still talk.'],off:['Walk',60,'walk','Relax your shoulders.']},
+  3:{on:['Strong run',120,'run','Hard, but not flat out.'],off:['Easy run',120,'run','Let your breathing settle.']}},
+ {id:'walk',name:'Brisk walk',pose:'walk',about:'Changes of pace, nothing else to think about.',
+  1:{on:['Brisk walk',60,'walk','Swing your arms.'],off:['Easy walk',120,'walk','Look around you.']},
+  2:{on:['Brisk walk',180,'walk','Swing your arms.'],off:['Easy walk',60,'walk','Look around you.']},
+  3:{on:['Very fast walk, or uphill',180,'walk','Short, quick steps.'],off:['Brisk walk',60,'walk','Keep moving.']}}]},
+];

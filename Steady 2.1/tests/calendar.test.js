@@ -1,0 +1,20 @@
+import {test,eq,ok} from './harness.js';
+import {fresh} from '../app/js/store.js';
+import {yearDays,monthsOf,yearsOf} from '../app/js/engine/calendar.js';
+import {longDate} from '../app/js/engine/dates.js';
+const S=(o={})=>({...fresh(),active:{programId:'calisthenics12',start:'2027-01-04',weeks:12,breaks:[]},...o});
+const L=(date,ref,o={})=>({id:date+ref,date,kind:'program',program:'calisthenics12',ref,title:'x',minutes:30,...o});
+const plans=(y,a,b)=>Object.keys(y).filter(d=>y[d].plan&&d>=a&&d<=b);
+
+test('the date is written in full',()=>{eq(longDate('2026-12-27'),'Sunday 27 December 2026');eq(longDate('2028-02-29'),'Tuesday 29 February 2028')});
+test('a year has its real days, on the right weekday',()=>{eq(monthsOf(2027).reduce((a,m)=>a+m.days.length,0),365);eq(monthsOf(2028).reduce((a,m)=>a+m.days.length,0),366);const j=monthsOf(2027)[0];eq([j.name,j.lead,j.days[0]],['January',4,'2027-01-01'])});
+test('done sessions stay on their day, all of them',()=>{const y=yearDays(S({logs:[L('2027-01-05','A'),L('2027-01-05','m',{kind:'mobility'}),L('2026-12-30','B')]}),'2027-01-06',2027);eq(y['2027-01-05'].logs.length,2);ok(!y['2026-12-30'])});
+test('nothing is planned before today, so nothing looks missed',()=>eq(plans(yearDays(S(),'2027-02-10',2027),'2027-01-01','2027-02-09'),[]));
+test('planned sessions stop when the program ends',()=>{const y=yearDays(S(),'2027-01-04',2027);eq(plans(y,'2027-01-04','2027-01-10').length,4);eq(plans(y,'2027-01-04','2027-12-31').length,48);eq(plans(y,'2027-03-29','2027-12-31'),[])});
+test('a planned break has no sessions and pushes the end back',()=>{const y=yearDays(S({active:{programId:'calisthenics12',start:'2027-01-04',weeks:12,breaks:[{from:'2027-02-01',to:'2027-02-15'}]}}),'2027-01-04',2027);eq(plans(y,'2027-02-01','2027-02-14'),[]);ok(plans(y,'2027-03-29','2027-04-11').length>0)});
+test('an open break plans nothing until the person is back',()=>{const y=yearDays(S({active:{programId:'calisthenics12',start:'2027-01-04',weeks:12,breaks:[{from:'2027-02-01',to:null}]}}),'2027-02-03',2027);eq(plans(y,'2027-02-01','2027-12-31'),[])});
+test('a session done today is not planned again',()=>{const y=yearDays(S({logs:[L('2027-01-04','A')]}),'2027-01-04',2027);ok(!y['2027-01-04'].plan);eq(plans(y,'2027-01-04','2027-01-10').length,3)});
+test('a program that starts later or in the next year is shown there',()=>{const s=S({active:{programId:'calisthenics12',start:'2027-01-04',weeks:12,breaks:[]}});eq(plans(yearDays(s,'2026-12-27',2026),'2026-01-01','2026-12-31'),[]);eq(plans(yearDays(s,'2026-12-27',2027),'2027-01-01','2027-12-31').length,48)});
+test('no program, no plan, and no crash',()=>eq(yearDays(fresh(),'2027-01-04',2027),{}));
+test('years go from the first entry to where the program ends',()=>{eq(yearsOf(S({logs:[L('2025-03-01','A')]}),'2026-12-27'),[2025,2027]);eq(yearsOf(fresh(),'2027-05-01'),[2027,2027])});
+test('planned easy sessions are in the calendar, optional stretching is not',()=>{const a=perWeek=>({programId:'calisthenics12',start:'2027-01-04',weeks:12,breaks:[],perWeek});eq(plans(yearDays(S({active:a(7)}),'2027-01-04',2027),'2027-01-04','2027-01-10').length,7);const y=yearDays(S({active:a(5)}),'2027-01-04',2027),e=Object.values(y).find(d=>d.plan&&d.plan.easy);ok(e.plan.name)});
