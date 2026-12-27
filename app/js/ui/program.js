@@ -4,6 +4,7 @@ import {niceDate,mondayOf,weekday,diffDays} from '../engine/dates.js';
 import {weekView,programsOf,programOf,blankProgram,blankSession,copyProgram,hasWork,weekMix} from '../engine/today.js';
 import {historyOf} from '../engine/insight.js';
 import {EXERCISES} from '../content/exercises.js';
+import {moving} from './moving.js';
 import {easyById} from '../content/easy.js';
 import {MOVES} from '../content/moves.js';
 import {startingLevels} from '../content/programs.js';
@@ -62,7 +63,7 @@ export function exercise(id){
   const st=stepOf(x),h=historyOf(s,id).filter(e=>e.sets.length),off=s.stopped.includes(id),m=map(),sw=s.swaps[id];
   const same=h.filter(e=>(x.steps[e.step]||x.steps[st]).unit===x.steps[st].unit).slice(-12);
   return html`<div class="stack">${top(x.name,'#/exercises')}${off&&html`<section class="card bad gap3"><h2>Left out for now</h2><p>You had pain with this one. See a doctor or physiotherapist, and bring it back when it feels right.</p><button class="btn" data-act="exBack" data-k="${id}">Bring it back</button></section>`}
-  <section class="card gap3"><div style="max-width:240px;margin:0 auto;width:100%">${fig(x.pose)}</div><ol>${x.how.map(t=>html`<li>${t}</li>`)}</ol>${x.avoid.length>0&&html`<p class="mut">Avoid: ${x.avoid.join('; ').toLowerCase()}.</p>`}${gear(x,st).length>0&&html`<p class="mut">You need: ${gear(x,st).join(', ')}.</p>`}</section>
+  <section class="card gap3"><div style="max-width:240px;margin:0 auto;width:100%">${moving(x.pose,x.name,{counted:x.steps[st].unit!=='s'})}</div><ol>${x.how.map(t=>html`<li>${t}</li>`)}</ol>${x.avoid.length>0&&html`<p class="mut">Avoid: ${x.avoid.join('; ').toLowerCase()}.</p>`}${gear(x,st).length>0&&html`<p class="mut">You need: ${gear(x,st).join(', ')}.</p>`}</section>
   <section class="card"><h2>Steps</h2><ul class="list ladder">${x.steps.map((q,k)=>html`<li class="${k===st?'on':''}"><button class="item" data-act="exStep" data-k="${id}" data-v="${k}" aria-pressed="${k===st?'true':'false'}"><span class="num">${k+1}</span><span class="grow"><b>${q.n}</b><small>${range({...q,side:q.side??x.side})}${q.note?` · ${q.note}`:''}</small></span><span class="tag">${levelText(x,k)}</span></button></li>`)}</ul><p class="mut">Easier, expected and harder compare with this phase of the program. Tap a step to switch.</p></section>
   ${same.length>1&&html`<section class="card gap2"><h2>Average per set (${x.steps[st].unit==='s'?'seconds':'reps'})</h2>${lineChart(same.map(e=>({d:e.date,v:Math.round(10*e.sets.reduce((a,b)=>a+b,0)/e.sets.length)/10,note:x.steps[e.step]?.n||''})),'ex'+id)}</section>`}
   ${h.length>0&&html`<section class="card"><h2>History</h2><table><thead><tr><th>Day</th><th>Step</th><th class="n">Sets</th></tr></thead><tbody>${h.slice(-10).reverse().map(e=>html`<tr><td>${niceDate(e.date)}</td><td>${x.steps[e.step]?.n||''}</td><td class="n">${e.sets.join(', ')}</td></tr>`)}</tbody></table></section>`}

@@ -1,6 +1,6 @@
 // Lets the app open without internet, always as one complete version.
 // BUILD and FILES are written by tools/pack.py. Run it before every release.
-const BUILD='2.0-56aeab15';
+const BUILD='2.1-e0efa879';
 const FILES={
  'css/app.css':'4d70b8b3b1046649',
  'icons/icon-192.png':'2f7eb64e5b873a71',
@@ -13,8 +13,9 @@ const FILES={
  'js/content/easy.js':'8205924dcc68a345',
  'js/content/exercises.js':'555de065d240ed8e',
  'js/content/mobility.js':'6bca4dd4f58ce40b',
+ 'js/content/motions.js':'d3a1ad115918be14',
  'js/content/moves.js':'8cecb6ae4881328f',
- 'js/content/poses.js':'fbb8fc3d06690a90',
+ 'js/content/poses.js':'430c650aa36c32dc',
  'js/content/program.js':'5afb5afb388b3e6c',
  'js/content/programs.js':'38eaca752a378ed8',
  'js/content/sports.js':'c4ffb9a84dbe90ba',
@@ -27,6 +28,7 @@ const FILES={
  'js/engine/insight.js':'3ad2dc11f0bbb41e',
  'js/engine/levels.js':'0b276f073edd4193',
  'js/engine/mobility.js':'a6e19ed6c296b49d',
+ 'js/engine/motion.js':'168521381c869afa',
  'js/engine/player.js':'88f78bbf27541c56',
  'js/engine/readiness.js':'409dd910dd8b5a6a',
  'js/engine/schedule.js':'588a626bda75b9b9',
@@ -42,15 +44,16 @@ const FILES={
  'js/ui/files.js':'63f8779f8716edd4',
  'js/ui/home.js':'2d27c61caf39d494',
  'js/ui/log.js':'a22418d126b2b2ce',
- 'js/ui/play.js':'7918f6d93e087475',
- 'js/ui/program.js':'7ae0bc387ead337a',
+ 'js/ui/moving.js':'43ebde0f68e1a56c',
+ 'js/ui/play.js':'037e608c94cb98f1',
+ 'js/ui/program.js':'5e93a2dddfa3d4fd',
  'js/ui/progress.js':'6c8771193a53f838',
- 'js/ui/settings.js':'f34c4930f41186aa',
+ 'js/ui/settings.js':'d30f81f0bd398840',
  'js/ui/sound.js':'db6c2f2a1e8c24a4',
  'js/ui/update.js':'3e9dd4b828756837',
  'js/ui/workouts.js':'660128146a818a1a',
  'js/ui/year.js':'b2001339d9dc97c9',
- 'js/version.js':'5c57b5fd4b012e0e',
+ 'js/version.js':'890d85018b22eb3d',
  'manifest.webmanifest':'5d4e0b6017ab6c0b'
 };
 const CACHE='steady-'+BUILD;

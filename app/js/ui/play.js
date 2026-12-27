@@ -6,6 +6,7 @@ import {placement,TESTS} from '../content/tests.js';
 import {SAFETY} from '../content/advice.js';
 import {cue,unlock} from './sound.js';
 import {suggestionCard} from './home.js';
+import {moving} from './moving.js';
 
 const now=()=>Date.now(),D=()=>S().draft;
 const R=()=>ui.play||(ui.play={});
@@ -29,7 +30,7 @@ export function heartbeat(){
 export const sleepDraft=()=>{const d=D();if(d&&d.endAt){save(s=>P.wake(s.draft,now()));}};
 
 const howTo=(x,open)=>html`<details ${open?html`open`:''}><summary>How to do it</summary><div class="gap3"><ol>${x.how.map(h=>html`<li>${h}</li>`)}</ol>${x.avoid.length>0&&html`<p class="mut">Avoid: ${x.avoid.join('; ').toLowerCase()}.</p>`}</div></details>`;
-const nextPose=d=>{const n=d.items[d.i+1];return n?n.pose||map()[n.ex]?.pose:'stand'};
+const nextFig=d=>{const n=d.items[d.i+1],x=n&&map()[n.ex];return n?moving(n.pose||x?.pose,n.title||n.name||x?.name,{counted:n.unit==='reps',play:!!d.endAt}):fig('stand')};
 const nextUp=d=>{const n=d.items[d.i+1],m=map();if(!n)return 'the summary';return n.t==='set'?`${m[n.ex].name}, set ${n.set} of ${n.of}`:n.title||n.name};
 
 function setView(d,i){
@@ -37,14 +38,14 @@ function setView(d,i){
   const head=html`<div class="center gap2"><h1 style="font-size:1.35rem">${x.name}</h1><p>${st.n}</p><p class="mut">Set ${i.set} of ${i.of} · ${range(i)}${eq.length?` · ${eq.join(', ')}`:''}</p></div>`;
   if(d.phase==='ready'){
     const v=R().v??i.target;
-    return [html`${head}${fig(x.pose)}${st.note&&html`<p class="card soft">${st.note}</p>`}
+    return [html`${head}${moving(x.pose,x.name,{counted:i.unit!=='s'})}${st.note&&html`<p class="card soft">${st.note}</p>`}
      ${i.unit==='s'?html`<div class="center gap2">${stepper('pTarget',`${v} s`,'Seconds to hold')}<small>Come down while it still looks good.</small></div>`
       :html`<div class="center gap2">${stepper('pVal',v,'Reps done')}<small>Aim for ${i.target}${i.side?' on each side':''}. Stop with about ${i.rir} left${st.tempo||i.tempo>=5?', slowly':''}.</small></div>`}${howTo(x,i.set===1)}`,
      i.unit==='s'?html`<button class="btn main big wide" data-act="pStart">${icon('play')}Start${i.side?', first side':''}</button>`:html`<button class="btn main big wide" data-act="pDone">${icon('check')}Done, ${v} reps</button>`];
   }
   if(d.phase==='prep'||d.phase==='run'){
     const pr=d.phase==='prep';
-    return [html`${head}${ring(d)}<p class="center" aria-live="polite">${pr?(d.side===2?'Change sides':'Get ready'):i.side?(d.side===2?'Second side':'First side'):'Hold'}</p>${fig(x.pose)}`,
+    return [html`${head}${ring(d)}<p class="center" aria-live="polite">${pr?(d.side===2?'Change sides':'Get ready'):i.side?(d.side===2?'Second side':'First side'):'Hold'}</p>${moving(x.pose,x.name,{play:!!d.endAt})}`,
      html`<div class="split">${pauseBtn(d)}<button class="btn main big" data-act="${pr?'pSkipPrep':'pStop'}">${pr?'Go now':'Stop here'}</button></div>`];
   }
   if(d.phase==='confirm'){const v=R().v??d.value;
@@ -61,7 +62,7 @@ const pauseBtn=d=>html`<button class="btn" data-act="${d.endAt?'pPause':'pResume
 function testView(d,i){
   const last=S().tests.filter(t=>t.results[i.id]!=null).pop(),v=R().v??(i.unit==='choice'?null:last?Number(last.results[i.id]):i.unit==='s'?20:i.unit==='cm'?0:5);
   const sw=R().sw;
-  return [html`<div class="center gap2"><h1 style="font-size:1.35rem">${i.name}</h1><p class="mut">Test ${d.items.filter((x,k)=>x.t==='test'&&k<=d.i).length} of ${d.items.filter(x=>x.t==='test').length}</p></div>${fig(i.pose)}<p>${i.how}</p>${i.film&&S().settings.film&&html`<p class="card soft">Film this one from the side. The video stays in your phone’s gallery.</p>`}
+  return [html`<div class="center gap2"><h1 style="font-size:1.35rem">${i.name}</h1><p class="mut">Test ${d.items.filter((x,k)=>x.t==='test'&&k<=d.i).length} of ${d.items.filter(x=>x.t==='test').length}</p></div>${moving(i.pose,i.name,{counted:i.unit==='reps'})}<p>${i.how}</p>${i.film&&S().settings.film&&html`<p class="card soft">Film this one from the side. The video stays in your phone’s gallery.</p>`}
    ${i.unit==='choice'?html`<div class="gap2">${i.choices.map((c,k)=>html`<button class="chip" style="border-radius:16px;text-align:left" data-act="tPick" data-v="${k}" aria-pressed="${v===k?'true':'false'}">${c}</button>`)}</div>`
     :html`<div class="center gap2">${stepper('tVal',v,'Result')}<small>${{s:'seconds',reps:'clean reps',cm:'centimetres'}[i.unit]}${last?` · last time ${last.results[i.id]}`:''}</small></div>${i.unit==='s'&&html`<button class="btn wide" data-act="tWatch">${sw?html`Stop at <span id="sw">0</span> s`:'Start the stopwatch'}</button>`}`}`,
    html`<div class="split"><button class="btn big" data-act="pSkip">Skip</button><button class="btn main big" data-act="tSave" ${v==null?html`disabled`:''}>Save result</button></div>`];
@@ -69,7 +70,7 @@ function testView(d,i){
 export function watch(){const e=$('#sw'),r=ui.play;if(e&&r&&r.sw)e.textContent=Math.floor((now()-r.sw)/1000)}
 
 function timedView(d,i){
-  return [html`<div class="center gap2">${i.round&&html`<small>Round ${i.round} of ${i.rounds}</small>`}<h1 style="font-size:1.35rem">${i.title}</h1><p class="mut">${i.note}</p></div>${ring(d)}${fig(i.title==='Rest'?nextPose(d):i.pose)}<p class="center mut">Next: ${nextUp(d)}</p>`,
+  return [html`<div class="center gap2">${i.round&&html`<small>Round ${i.round} of ${i.rounds}</small>`}<h1 style="font-size:1.35rem">${i.title}</h1><p class="mut">${i.note}</p></div>${ring(d)}${i.title==='Rest'?nextFig(d):moving(i.pose,i.title,{play:!!d.endAt})}<p class="center mut">Next: ${nextUp(d)}</p>`,
    html`<div class="row"><button class="icon" data-act="pBack" aria-label="Previous step">${icon('back')}</button><button class="btn main big grow" data-act="${d.endAt?'pPause':'pResume'}">${icon(d.endAt?'pause':'play')}${d.endAt?'Pause':'Resume'}</button><button class="icon" data-act="pSkip" aria-label="Skip this step">${icon('skip')}</button></div>`];
 }
 function endView(d){

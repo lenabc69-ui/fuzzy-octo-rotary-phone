@@ -1,4 +1,5 @@
 import {html,top,choose,icon,on,onInput,sheet,closeSheet,toast,chev} from './dom.js';
+import {movesOn} from './moving.js';
 import {S,save,today,store,redraw,go,ui} from './ctx.js';
 import {exportText,importText,backupName,cleanName} from '../store.js';
 import {VERSION,NEWS} from '../version.js';
@@ -6,12 +7,12 @@ import {updateReady} from './update.js';
 import {download} from './files.js';
 import {niceDate} from '../engine/dates.js';
 import {unlock,cue} from './sound.js';
-const tick=(k,l,sub)=>html`<label class="check"><input type="checkbox" data-in="set" data-k="${k}" ${S().settings[k]?html`checked`:''}><span>${l}${sub&&html`<br><small>${sub}</small>`}</span></label>`;
+const tick=(k,l,sub,v=S().settings[k])=>html`<label class="check"><input type="checkbox" data-in="set" data-k="${k}" ${v?html`checked`:''}><span>${l}${sub&&html`<br><small>${sub}</small>`}</span></label>`;
 export function settings(){
   const s=S();
   return html`<div class="stack">${top('Settings','#/')}
   <section class="card gap2"><h2>Profiles</h2><p class="mut">Each profile has its own program, log and settings.</p><ul class="list">${store.profiles().map(p=>{const on=p.id===store.current().id;return html`<li class="row"><button class="item grow" data-act="pfUse" data-k="${p.id}" ${on?html`aria-current="true"`:''}><span class="ico mut">${icon('user')}</span><span class="grow"><b>${p.name}</b>${on&&html`<small>In use now</small>`}</span></button><button class="icon" data-act="pfEdit" data-k="${p.id}" aria-label="Rename or delete ${p.name}">${icon('edit')}</button></li>`})}</ul><button class="btn" data-act="pfNew">${icon('plus')}Add a profile</button></section>
-  <section class="card gap3"><h2>During a session</h2>${tick('sound','Sounds')}${tick('vibrate','Vibration')}${tick('film','Form video reminders','On test days. Videos stay in your phone’s gallery.')}</section>
+  <section class="card gap3"><h2>During a session</h2>${tick('sound','Sounds')}${tick('vibrate','Vibration')}${tick('moves','Moving figure','It shows each exercise. For holds it only breathes.',movesOn())}${tick('film','Form video reminders','On test days. Videos stay in your phone’s gallery.')}</section>
   <section class="card gap3">${choose('Look','theme',[['auto','Follow phone'],['light','Day'],['dark','Night']],s.settings.theme)}</section>
   <section class="card gap2"><h2>Check-in</h2>${tick('cycle','Add a private cycle note','Only for you. It never changes your training.')}</section>
   <section class="card gap3"><h2>Your data${store.profiles().length>1?`, ${store.current().name}`:''}</h2><p>Everything is stored in this browser, on this phone. Uninstalling the app or clearing Chrome’s site data deletes it, so save a backup now and then.</p><p class="mut">${s.settings.lastBackup?`Last backup: ${niceDate(s.settings.lastBackup)}.`:'No backup yet.'}</p><button class="btn main" data-act="export">Save a backup</button>
