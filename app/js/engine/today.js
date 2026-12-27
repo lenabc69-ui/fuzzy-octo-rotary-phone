@@ -4,10 +4,12 @@ import {clock,undeclaredGap} from './clock.js';
 import {planWeek} from './schedule.js';
 import {lighterWeekSuggested} from './levels.js';
 import {drops,tired} from './insight.js';
-import {CALISTHENICS} from '../content/program.js';
+import {PROGRAMS,GENTLE} from '../content/programs.js';
+import {EASY} from '../content/easy.js';
 
-export const programsOf=s=>[CALISTHENICS,...s.programs];
+export const programsOf=s=>[...PROGRAMS,...s.programs];
 export const programOf=s=>s.active&&programsOf(s).find(p=>p.id===s.active.programId)||null;
+export const hasWork=x=>x.blocks.some(b=>['flow','straight'].includes(b.kind)&&b.items.length>0||b.items.some(i=>i.ex));
 export const phaseOf=w=>Math.min(3,Math.max(1,Math.ceil(w/4)));
 const mainLogs=s=>s.logs.filter(l=>l.kind==='program'&&l.date>=s.active.start);
 
@@ -32,8 +34,11 @@ export function weekView(s,today,ofWeek){
   const done=s.logs.filter(l=>['program','stretch'].includes(l.kind)&&l.ref&&mine(l)&&l.date>=monday&&l.date<end).map(l=>({id:l.ref,date:l.date}));
   const prior=s.logs.filter(l=>l.kind==='program'&&mine(l)&&l.date<monday&&l.date>=addDays(monday,-3)).map(l=>({id:l.ref,date:l.date}));
   const first=s.active.start>ref?s.active.start:ref;
-  const ready=p.sessions.filter(x=>x.blocks.some(b=>b.items.some(i=>i.ex)));
-  const v=planWeek({monday,today:first,sessions:off?p.sessions.filter(x=>done.some(d=>d.id===x.id)):ready,extras:off?[]:p.extras||[],moves:s.moves[monday],done,prior,rules:p.rules||{}});
+  const ready=p.sessions.filter(hasWork).slice(0,s.active.perWeek||7),base=p.extras||[];
+  const more=Math.max(0,Math.min(7,s.active.perWeek||0)-ready.length);
+  const extras=[...base,...EASY.filter(e=>!base.some(b=>b.id===e.id))].slice(0,Math.max(more,base.length)).map((e,i)=>({id:e.id,day:e.day,easy:i<more}));
+  const rules={...p.rules};if(p.custom&&ready.length>5)rules.maxRow=7; // someone who built that many days wants them
+  const v=planWeek({monday,today:first,sessions:off?p.sessions.filter(x=>done.some(d=>d.id===x.id)):ready,extras:off?[]:extras,moves:s.moves[monday],done,prior,rules});
   return {...v,monday,clock:c,program:p,tests:testsFor(s,p,c,v.days)};
 }
 export function easeNow(s,today){
@@ -62,5 +67,10 @@ export function lighterHint(s,map,today){
 // Programs made in the app
 const slug=(name,list)=>{const base='p-'+(name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'program');let id=base,n=2;while(list.some(p=>p.id===id))id=`${base}-${n++}`;return id};
 export const blankSession=(id,day)=>({id,name:`Session ${id}`,day,blocks:[{kind:'warm',items:[{title:'Easy movement',sec:90,pose:'fours',note:'Wrists, hips and shoulders.'},{title:'Deep squat',sec:45,pose:'squat',note:''}]},{kind:'straight',items:[]},{kind:'cool',items:[{title:'Slow breathing',sec:60,pose:'savasana',note:'Long breaths out.'}]}]});
-export const blankProgram=(name,list)=>({id:slug(name,list),name,weeks:12,custom:true,about:'',phases:[],rules:{maxRow:3},extras:[],sessions:[blankSession('A',0)],gentle:CALISTHENICS.gentle});
+export const blankProgram=(name,list)=>({id:slug(name,list),name,weeks:12,custom:true,about:'',phases:[],rules:{maxRow:3},extras:[],sessions:[blankSession('A',0)],gentle:GENTLE});
 export function copyProgram(p,list){const c=JSON.parse(JSON.stringify(p));delete c.builtIn;c.name=`${p.name} (copy)`;c.id=slug(c.name,list);c.custom=true;return c}
+// What a week of that many sessions is made of. Empty when the program covers it alone.
+export function weekMix(p,per){
+  const own=p.sessions.filter(hasWork).length,more=per-own;if(more<=0)return '';
+  return `${own} program ${own===1?'session':'sessions'} and ${more} easy ${more===1?'one':'ones'}: stretching, mobility, yoga or a walk. Your muscles still get their rest.`;
+}

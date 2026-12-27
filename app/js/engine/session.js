@@ -16,7 +16,7 @@ export function rirGoal(week,safe,light='green'){
   const g=week<=2?3:week===8||week===12?3:week===11?(safe?1:2):2;
   return light==='orange'?Math.min(4,g+1):g;
 }
-const VERSION={30:{warm:1,skill:9,rounds:9,supers:9,finish:true,cool:1},20:{warm:0.8,skill:4,rounds:3,supers:1,finish:true,cool:1},10:{warm:0.35,skill:2,rounds:2,supers:1,finish:false,cool:0}};
+const VERSION={30:{warm:1,flow:1,skill:9,rounds:9,supers:9,finish:true,cool:1},20:{warm:0.8,flow:.7,skill:4,rounds:3,supers:1,finish:true,cool:1},10:{warm:0.35,flow:.4,skill:2,rounds:2,supers:1,finish:false,cool:0}};
 
 function trim(items,share){
   if(share>=1)return items;
@@ -25,10 +25,12 @@ function trim(items,share){
   return out;
 }
 
+// Never stop between a left and a right side.
+const pairs=l=>l.length&&(l[l.length-1].title||'').endsWith(', left')?l.slice(0,-1):l;
 export function buildSession(program,id,o){
   const s=program.sessions.find(x=>x.id===id);
   if(!s)return null;
-  const v=VERSION[o.version||30],week=program.testWeeks&&o.week||5,mod={week,light:o.light,ease:o.ease},items=[];
+  const v=VERSION[o.version||30],week=(program.testWeeks||program.waves)&&o.week||5,mod={week,light:o.light,ease:o.ease},items=[];
   const timed=i=>items.push({t:'timed',...i});
   const own=new Set(s.blocks.flatMap(b=>b.items.map(i=>i.ex)));
   const pick=e=>{const w=(o.swaps||{})[e],k=w&&!own.has(w)?w:e;return (o.stopped||[]).includes(k)?null:o.map[k]};
@@ -41,6 +43,7 @@ export function buildSession(program,id,o){
   let supers=0,skills=0;
   for(const b of s.blocks){
     if(b.kind==='warm')trim(b.items,v.warm).forEach(timed);
+    else if(b.kind==='flow')pairs(trim(b.items,v.flow)).forEach(timed);
     else if(b.kind==='warm2'){if(v.warm>=1)b.items.forEach(timed)}
     else if(b.kind==='cool'){if(v.cool)trim(b.items,v.cool).forEach(timed)}
     else if(b.kind==='skill'){
@@ -52,17 +55,21 @@ export function buildSession(program,id,o){
       for(let k=1;k<=Math.max(...n);k++)b.items.forEach((i,j)=>{if(k<=n[j])make(i,k,n[j],i.rest)});
     }else{ // finish, straight
       if(b.kind==='finish'&&!v.finish)continue;
-      for(const i of b.items){let n=setCount(i.sets,mod);if(b.kind==='straight')n=Math.min(n,v.rounds);for(let k=1;k<=n;k++)make(i,k,n,i.rest)}
+      for(const i of b.items){if(!i.ex){timed(i);continue}let n=setCount(i.sets,mod);if(b.kind==='straight')n=Math.min(n,v.rounds);for(let k=1;k<=n;k++)make(i,k,n,i.rest)}
     }
   }
   if(program.custom&&v.supers===1)limitStraight(items,o.version);
   return {id,name:s.name,version:o.version||30,items:items.filter(Boolean)};
 }
-// Programs made in the app: keep whole exercises in order until the time is used up.
+// Programs made in the app: whole exercises and timed steps, in order, until the time is used up.
 function limitStraight(items,minutes){
-  let t=0;const keep=new Set();
-  for(const i of items){const k=i.ex||i.title;t+=seconds(i);if(t<=minutes*66||!keep.size)keep.add(k);else if(!keep.has(k))break}
-  for(let n=items.length-1;n>=0;n--)if(!keep.has(items[n].ex||items[n].title))items.splice(n,1);
+  const keep=new Set(),out=[];let t=0;
+  for(const i of items){
+    t+=seconds(i);const fits=t<=minutes*66;
+    if(i.ex){if(fits||!keep.size&&!out.some(x=>x.ex))keep.add(i.ex);if(!keep.has(i.ex))break}else if(!fits)break;
+    out.push(i);
+  }
+  items.splice(0,items.length,...pairs(out));
 }
 export function gentleSession(program){
   return {id:'gentle',name:'Gentle 15 minutes',version:15,gentle:true,items:(program.gentle||[]).map(i=>({t:'timed',...i}))};

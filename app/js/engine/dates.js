@@ -9,3 +9,7 @@ export const mondayOf=s=>addDays(s,-weekday(s));
 export const isoToday=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 export const dayName=s=>DAYS[weekday(s)];
 export const niceDate=s=>{const [,m,d]=s.split('-').map(Number);return `${dayName(s)} ${d} ${MONTHS[m-1]}`};
+const FULL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+export const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+export const longDay=s=>{const [,m,d]=s.split('-').map(Number);return `${FULL[weekday(s)]} ${d} ${MONTH_NAMES[m-1]}`};
+export const longDate=s=>`${longDay(s)} ${s.slice(0,4)}`;

@@ -10,10 +10,10 @@ import {suggestionCard} from './home.js';
 const now=()=>Date.now(),D=()=>S().draft;
 const R=()=>ui.play||(ui.play={});
 const act=f=>{unlock();save(s=>f(s.draft));R().v=null;closeSheet();redraw()};
-const C=2*Math.PI*84;
+const C=2*Math.PI*106;
 const total=d=>{const i=P.current(d);return d.phase==='prep'?5:d.phase==='rest'?(i.rest||1):i.t==='timed'?i.sec:i.target};
 const leftOf=d=>Math.max(0,Math.ceil((d.endAt?d.endAt-now():d.left||0)/1000));
-const ring=d=>{const l=leftOf(d),p=Math.min(1,l/total(d));return html`<div class="ring" role="timer"><svg viewBox="0 0 190 190" aria-hidden="true"><circle cx="95" cy="95" r="84"/><circle class="v" id="ringv" cx="95" cy="95" r="84" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><span id="ringn">${mmss(l)}</span></div>`};
+const ring=d=>{const l=leftOf(d),p=Math.min(1,l/total(d));return html`<div class="ring" role="timer"><svg viewBox="0 0 233 233" aria-hidden="true"><circle cx="116.5" cy="116.5" r="106"/><circle class="v" id="ringv" cx="116.5" cy="116.5" r="106" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><span id="ringn">${mmss(l)}</span></div>`};
 
 // Called several times a second by app.js while a session is open.
 let lastBeep=null;
@@ -29,6 +29,7 @@ export function heartbeat(){
 export const sleepDraft=()=>{const d=D();if(d&&d.endAt){save(s=>P.wake(s.draft,now()));}};
 
 const howTo=(x,open)=>html`<details ${open?html`open`:''}><summary>How to do it</summary><div class="gap3"><ol>${x.how.map(h=>html`<li>${h}</li>`)}</ol>${x.avoid.length>0&&html`<p class="mut">Avoid: ${x.avoid.join('; ').toLowerCase()}.</p>`}</div></details>`;
+const nextPose=d=>{const n=d.items[d.i+1];return n?n.pose||map()[n.ex]?.pose:'stand'};
 const nextUp=d=>{const n=d.items[d.i+1],m=map();if(!n)return 'the summary';return n.t==='set'?`${m[n.ex].name}, set ${n.set} of ${n.of}`:n.title||n.name};
 
 function setView(d,i){
@@ -44,7 +45,7 @@ function setView(d,i){
   if(d.phase==='prep'||d.phase==='run'){
     const pr=d.phase==='prep';
     return [html`${head}${ring(d)}<p class="center" aria-live="polite">${pr?(d.side===2?'Change sides':'Get ready'):i.side?(d.side===2?'Second side':'First side'):'Hold'}</p>${fig(x.pose)}`,
-     html`<div class="row">${pauseBtn(d)}<button class="btn main big grow" data-act="${pr?'pSkipPrep':'pStop'}">${pr?'Go now':'Stop here'}</button></div>`];
+     html`<div class="split">${pauseBtn(d)}<button class="btn main big" data-act="${pr?'pSkipPrep':'pStop'}">${pr?'Go now':'Stop here'}</button></div>`];
   }
   if(d.phase==='confirm'){const v=R().v??d.value;
     return [html`${head}<div class="center gap2"><p>You held</p>${stepper('pVal',v,'Seconds held')}<small>seconds${i.side?', on your shorter side':''}. Correct it if needed.</small></div>`,html`<button class="btn main big wide" data-act="pDone">${icon('check')}Save</button>`];}
@@ -63,12 +64,12 @@ function testView(d,i){
   return [html`<div class="center gap2"><h1 style="font-size:1.35rem">${i.name}</h1><p class="mut">Test ${d.items.filter((x,k)=>x.t==='test'&&k<=d.i).length} of ${d.items.filter(x=>x.t==='test').length}</p></div>${fig(i.pose)}<p>${i.how}</p>${i.film&&S().settings.film&&html`<p class="card soft">Film this one from the side. The video stays in your phone’s gallery.</p>`}
    ${i.unit==='choice'?html`<div class="gap2">${i.choices.map((c,k)=>html`<button class="chip" style="border-radius:16px;text-align:left" data-act="tPick" data-v="${k}" aria-pressed="${v===k?'true':'false'}">${c}</button>`)}</div>`
     :html`<div class="center gap2">${stepper('tVal',v,'Result')}<small>${{s:'seconds',reps:'clean reps',cm:'centimetres'}[i.unit]}${last?` · last time ${last.results[i.id]}`:''}</small></div>${i.unit==='s'&&html`<button class="btn wide" data-act="tWatch">${sw?html`Stop at <span id="sw">0</span> s`:'Start the stopwatch'}</button>`}`}`,
-   html`<div class="row"><button class="btn big" data-act="pSkip">Skip</button><button class="btn main big grow" data-act="tSave" ${v==null?html`disabled`:''}>Save result</button></div>`];
+   html`<div class="split"><button class="btn big" data-act="pSkip">Skip</button><button class="btn main big" data-act="tSave" ${v==null?html`disabled`:''}>Save result</button></div>`];
 }
 export function watch(){const e=$('#sw'),r=ui.play;if(e&&r&&r.sw)e.textContent=Math.floor((now()-r.sw)/1000)}
 
 function timedView(d,i){
-  return [html`<div class="center gap2"><h1 style="font-size:1.35rem">${i.title}</h1><p class="mut">${i.note}</p></div>${fig(i.pose)}${ring(d)}<p class="center mut">Next: ${nextUp(d)}</p>`,
+  return [html`<div class="center gap2">${i.round&&html`<small>Round ${i.round} of ${i.rounds}</small>`}<h1 style="font-size:1.35rem">${i.title}</h1><p class="mut">${i.note}</p></div>${ring(d)}${fig(i.title==='Rest'?nextPose(d):i.pose)}<p class="center mut">Next: ${nextUp(d)}</p>`,
    html`<div class="row"><button class="icon" data-act="pBack" aria-label="Previous step">${icon('back')}</button><button class="btn main big grow" data-act="${d.endAt?'pPause':'pResume'}">${icon(d.endAt?'pause':'play')}${d.endAt?'Pause':'Resume'}</button><button class="icon" data-act="pSkip" aria-label="Skip this step">${icon('skip')}</button></div>`];
 }
 function endView(d){

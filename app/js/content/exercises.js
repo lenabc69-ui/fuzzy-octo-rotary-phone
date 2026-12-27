@@ -1,3 +1,4 @@
+import {BASICS} from './basics.js';
 // The exercise library. Each ladder runs from easier to harder.
 // lo/hi: range per set. need: sets that must reach the top (default: all). total/within: seconds added up over that many sets.
 const r=(n,lo,hi,o={})=>({n,lo,hi,unit:'reps',...o}),s=(n,lo,hi,o={})=>({n,lo,hi,unit:'s',...o});
@@ -82,5 +83,5 @@ export const EXERCISES=[
 {id:'arch',name:'Arch hold',area:'Core',eq:[],pose:'superman',expected:[1,2,3],start:0,tempo:2,swaps:['glutebridge'],
  how:['Lie face down.','Lift your arms and legs a few centimetres, glutes tight.','Look at the floor.'],avoid:['Bending your neck back','Lifting too high'],
  steps:[s('Arms by your sides',20,30),s('Arms in front',20,30),r('Arch rocks',10,15),s('Holding 2 kg',20,30,{kg:2})]},
-];
+...BASICS];
 export const exerciseMap=custom=>Object.fromEntries([...EXERCISES,...(custom||[])].map(x=>[x.id,x]));

@@ -38,6 +38,8 @@ export function build(ref,{version=30,light='green'}={}){
   if(late()&&version===10)b.items.push({t:'timed',title:'Slow breathing',sec:60,pose:'savasana',note:'Long breaths out, to wind down.'});
   return b;
 }
+// A workout of your own is one session without a program around it.
+export const buildWorkout=w=>{const s=S();return buildSession({sessions:[w],custom:true},w.id,{version:30,light:'green',week:5,levels:s.levels,map:map(),swaps:{},stopped:s.stopped,history:id=>historyOf(s,id)})};
 export const minutesOf=b=>b.test?30:Math.round(estimate(b)/60);
 export const range=(i,unit=i.unit)=>`${i.lo}${i.hi>i.lo?`–${i.hi}`:''}${unit==='s'?' s':' reps'}${i.side?' each side':''}`;
 export const gear=(x,step)=>[...new Set([...(x.eq||[]),...(x.steps[step]?.eq||[])])];

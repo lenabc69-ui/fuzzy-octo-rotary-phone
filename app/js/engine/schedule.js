@@ -15,7 +15,7 @@ export function allowed(list,rules){
 }
 
 export function planWeek({monday,today,sessions,extras=[],moves={},done=[],prior=[],rules={}}){
-  const days=Array.from({length:7},(_,i)=>({date:addDays(monday,i),main:null,extra:null,done:false,extraDone:false}));
+  const days=Array.from({length:7},(_,i)=>({date:addDays(monday,i),main:null,extra:null,done:false,extraDone:false,easy:false}));
   const idx=d=>diffDays(monday,d),from=Math.max(0,idx(today));
   const want=x=>moves[x.id]??x.day;
   const mainIds=new Set(sessions.map(s=>s.id));
@@ -43,10 +43,10 @@ export function planWeek({monday,today,sessions,extras=[],moves={},done=[],prior
   best.pick.forEach((d,k)=>{if(d==null)dropped.push(left[k].id);else days[d].main=left[k].id});
   for(const x of extras){
     const f=done.find(d=>d.id===x.id);
-    if(f){const i=idx(f.date);if(i>=0&&i<7){days[i].extra=x.id;days[i].extraDone=true}continue}
+    if(f){const i=idx(f.date);if(i>=0&&i<7){days[i].extra=x.id;days[i].extraDone=true;days[i].easy=!!x.easy&&!days[i].main}continue}
     const w=want(x);
     const free=days.map((d,i)=>i).filter(i=>i>=from&&!days[i].main&&!days[i].extra).sort((a,b)=>Math.abs(a-w)-Math.abs(b-w));
-    if(free.length)days[free[0]].extra=x.id;
+    if(free.length){days[free[0]].extra=x.id;days[free[0]].easy=!!x.easy}
   }
   return {days,dropped};
 }

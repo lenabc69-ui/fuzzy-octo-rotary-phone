@@ -4,15 +4,18 @@ import {S,ui,setDraw,store} from './ui/ctx.js';
 import {home,check,welcome} from './ui/home.js';
 import {play,after,heartbeat,sleepDraft,watch} from './ui/play.js';
 import {quickLog,entry} from './ui/log.js';
-import {mobility,mobCheck,flow,sports,advice} from './ui/body.js';
+import {mobility,mobCheck,advice} from './ui/body.js';
+import {workouts,flow,workout} from './ui/workouts.js';
+import {watchUpdates,lookForUpdate} from './ui/update.js';
 import {program,session,exercise,exercises,programs,editor,newExercise} from './ui/program.js';
 import {progress} from './ui/progress.js';
+import {year} from './ui/year.js';
 import {settings,applyTheme} from './ui/settings.js';
 import {awake} from './ui/sound.js';
 
 // To add a section: write a screen function, add it here, and add a tab below if it needs one.
-const SCREENS={'':home,check,play,after,log:quickLog,entry,mobility,mobcheck:mobCheck,flow,sports,advice,program,session,ex:exercise,exercises,programs,edit:editor,newex:newExercise,progress,settings};
-const TABS=[['','Home','home',['check','log','settings','advice','after']],['program','Program','plan',['session','programs','edit']],['mobility','Mobility','body',['mobcheck']],['sports','Sports','sport',[]],['progress','Progress','chart',['entry','ex','exercises','newex']]];
+const SCREENS={'':home,check,play,after,log:quickLog,entry,mobility,mobcheck:mobCheck,flow,workouts,sports:workouts,workout,advice,program,session,ex:exercise,exercises,programs,edit:editor,newex:newExercise,progress,year,settings};
+const TABS=[['','Home','home',['check','log','settings','advice','after','year']],['program','Program','plan',['session','programs','edit']],['mobility','Mobility','body',['mobcheck']],['workouts','Workouts','moves',['sports','flow','workout']],['progress','Progress','chart',['entry','ex','exercises','newex']]];
 const parts=()=>{const [a='',...r]=location.hash.replace(/^#\/?/,'').split('/');return [a,...r.map(x=>{try{return decodeURIComponent(x)}catch{return x}})]};
 
 let shown=null;
@@ -21,11 +24,13 @@ function draw(){
   const screen=first?welcome:SCREENS[name]||home,app=$('#app'),key=location.hash,same=shown===key;
   if(!same&&shown==='#/play')sleepDraft();
   if(!same)ui.check=ui.log=ui.mob=ui.brk=null;
-  const f=document.activeElement,mark=same&&f&&app.contains(f)&&f.dataset?[f.dataset.act||f.dataset.in,f.dataset.k,f.dataset.v]:null,y=scrollY,opened=same?[...app.querySelectorAll('details')].map(d=>d.open):[];
+  if(!name||name==='progress')ui.cal=null;
+  const f=document.activeElement,mark=same&&f&&app.contains(f)&&f.dataset?[f.dataset.act||f.dataset.in,f.dataset.k,f.dataset.v]:null,y=scrollY,opened=same?[...app.querySelectorAll('details')].map(d=>d.open):[],slid=same?app.querySelector('.slide')?.scrollLeft:null;
   let out;try{out=screen(...args)}catch(e){console.error(e);out=html`<div class="stack"><h1>Something went wrong</h1><p>Your data is safe. Go back home, and if it happens again, save a backup in Settings.</p><a class="btn main" href="#/">Home</a><a class="btn" href="#/settings">Settings</a></div>`}
   app.innerHTML=out.h;
   const bare=first||['play','check','after'].includes(name);document.body.classList.toggle('bare',bare);
   $('#tabs').innerHTML=bare?'':TABS.map(([id,l,i,sub])=>html`<a href="#/${id}" ${id===name||sub.includes(name)?html`aria-current="page"`:''}>${icon(i)}${l}</a>`.h).join('');
+  if(slid)app.querySelector('.slide').scrollLeft=slid;
   if(same){app.querySelectorAll('details').forEach((d,i)=>{if(name!=='play'&&opened[i])d.open=true});
     if(mark){const e=[...app.querySelectorAll('[data-act],[data-in]')].find(x=>(x.dataset.act||x.dataset.in)===mark[0]&&x.dataset.k===mark[1]&&x.dataset.v===mark[2]);(e||app).focus({preventScroll:true})}
     scrollTo(0,y)}
@@ -41,8 +46,8 @@ $('#sheet').addEventListener('click',e=>{if(e.target===e.currentTarget)closeShee
 $('#sheet').addEventListener('close',()=>{if(ui.play&&ui.play.stale){ui.play.stale=false}if(parts()[0]==='play')draw()});
 addEventListener('hashchange',draw);
 addEventListener('storage',()=>{store.reload();draw()});
-document.addEventListener('visibilitychange',()=>{const p=parts()[0]==='play';if(document.visibilityState==='visible'){if(p){sleepDraft();draw()}else if(!$('#sheet').open&&!parts()[0])draw()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lookForUpdate();const p=parts()[0]==='play';if(document.visibilityState==='visible'){if(p){sleepDraft();draw()}else if(!$('#sheet').open&&!parts()[0])draw()}});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
 setInterval(()=>{if(parts()[0]==='play'){heartbeat();watch()}},200);
-applyTheme();if(parts()[0]==='play')sleepDraft();draw();
-if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Called by start.js once every file of this version is in place.
+export function start(reg){watchUpdates(reg);applyTheme();if(parts()[0]==='play')sleepDraft();draw()}

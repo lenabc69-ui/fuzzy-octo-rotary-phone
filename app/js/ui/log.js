@@ -31,7 +31,7 @@ onInput({lWrists:e=>{L().wrists=e.checked},lDate:e=>{L().date=e.value},lNote:e=>
 // One saved entry: look, correct, delete
 export function entry(id){
   const l=S().logs.find(x=>x.id===id),m=map();if(!l)return html`<div class="stack">${top('Not found','#/progress')}</div>`;
-  return html`<div class="stack">${top(l.title||'Session','#/progress')}<p class="mut">${niceDate(l.date)} · ${l.minutes} min${l.effort?` · ${effortName(l.effort)}`:''}${l.light&&l.light!=='green'?` · lighter day`:''}</p>
+  return html`<div class="stack">${top(l.title||'Session',ui.cal?'#/year':'#/progress')}<p class="mut">${niceDate(l.date)} · ${l.minutes} min${l.effort?` · ${effortName(l.effort)}`:''}${l.light&&l.light!=='green'?` · lighter day`:''}</p>
   ${l.items&&l.items.length>0&&html`<section class="card gap3"><h2>Sets</h2>${l.items.map((i,n)=>html`<label class="field">${m[i.ex]?m[i.ex].name:i.ex}<small>${m[i.ex]?.steps[i.step]?.n||''}${i.rir!=null?` · ${i.rir===3?'3+':i.rir} left`:''}${i.pain?' · pain':''}</small><input data-in="enSets" data-k="${n}" data-id="${id}" inputmode="numeric" value="${i.sets.join(', ')}"></label>`)}<small>Separate sets with commas. Changes are saved as you leave the field.</small></section>`}
   <label class="field">Note<textarea rows="3" maxlength="500" data-in="enNote" data-id="${id}">${l.note}</textarea></label>
   <button class="btn danger" data-act="enDel" data-k="${id}">Delete this entry</button></div>`;
@@ -40,4 +40,4 @@ export const parseSets=t=>t.split(/[,\s]+/).filter(Boolean).map(Number).filter(n
 onInput({enNote:e=>{save(s=>{s.logs.find(x=>x.id===e.dataset.id).note=e.value})},
   enSets:(e,ev)=>{if(ev.type!=='change')return;const v=parseSets(e.value);if(!v.length&&e.value.trim()){e.value=S().logs.find(x=>x.id===e.dataset.id).items[Number(e.dataset.k)].sets.join(', ');toast('Use numbers, like 8, 8, 7');return}save(s=>{s.logs.find(x=>x.id===e.dataset.id).items[Number(e.dataset.k)].sets=v});e.value=v.join(', ');toast('Saved')}});
 on({enDel:e=>sheet(html`<div class="stack"><h2>Delete this entry?</h2><p>This cannot be undone.</p><button class="btn danger wide" data-act="enDelGo" data-k="${e.k}">Delete</button><button class="btn wide" data-act="close">Cancel</button></div>`),
-  enDelGo:e=>{save(s=>{const l=s.logs.find(x=>x.id===e.k);if(l&&l.test)s.tests=s.tests.filter(t=>!(t.date===l.date&&t.day===Number(l.test[1])));s.logs=s.logs.filter(x=>x.id!==e.k)});closeSheet();toast('Deleted');go('#/progress')}});
+  enDelGo:e=>{save(s=>{const l=s.logs.find(x=>x.id===e.k);if(l&&l.test)s.tests=s.tests.filter(t=>!(t.date===l.date&&t.day===Number(l.test[1])));s.logs=s.logs.filter(x=>x.id!==e.k)});closeSheet();toast('Deleted');go(ui.cal?'#/year':'#/progress')}});
