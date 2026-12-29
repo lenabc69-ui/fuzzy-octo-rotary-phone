@@ -1,0 +1,52 @@
+// The detailed programs: every week, level and session.
+import {test,eq,ok} from './harness.js';
+import {PROGRAMS,startOf,startingLevels,exercisesOf,recommend} from '../app/js/content/programs.js';
+import {NHS} from '../app/js/content/programs/running.js';
+import {QUIET,steps} from '../app/js/content/programs/kit.js';
+import {SOURCES} from '../app/js/content/sources.js';
+import {MOVES,AREA} from '../app/js/content/moves.js';
+import {POSES} from '../app/js/content/poses.js';
+import {EXERCISES,exerciseMap} from '../app/js/content/exercises.js';
+import {buildSession,sessionAt,estimate} from '../app/js/engine/session.js';
+import {programOf,copyProgram,weekView,aboutOf} from '../app/js/engine/today.js';
+import {loadOf,HARD} from '../app/js/engine/load.js';
+import {readShare,shareText} from '../app/js/engine/share.js';
+import {fresh,validate} from '../app/js/store.js';
+const map=exerciseMap([]),P=PROGRAMS.filter(p=>p.levels),find=id=>PROGRAMS.find(p=>p.id===id);
+const build=(p,id,week,level,o={},about={})=>buildSession(p,id,{version:30,light:'green',week,about:{level,...about},levels:startingLevels(p,level,map,{},about),map,history:()=>[],...o});
+const mins=s=>estimate(s,3)/60,each=f=>{for(const p of P)for(const level of [1,2,3])for(let w=1;w<=p.weeks;w++)for(const s of p.sessions)f(p,s.id,w,level,`${p.id} ${s.id} level ${level} week ${w}`)};
+const main=s=>s.items.filter(i=>i.main),names=s=>[...new Set(s.items.map(i=>i.ex||i.title))];
+
+test('six detailed programs, one per discipline',()=>eq(P.map(p=>p.disc).sort(),['cardio','mobility','pilates','running','strength','yoga']));
+test('every session of every week is complete: known drawings, a warm-up and a cool-down',()=>each((p,id,w,l,t)=>{const b=sessionAt(p,id,{week:w,level:l}).blocks;eq([b[0].kind,b[b.length-1].kind],['warm','cool'],t);for(const x of b)for(const i of x.items)i.ex?ok(map[i.ex],t+i.ex):ok(POSES[i.pose]&&i.sec>=10&&Number.isInteger(i.sec)&&i.title,t+JSON.stringify(i))}));
+test('sessions last 8 to 45 minutes, runs up to 80 with the walks',()=>each((p,id,w,l,t)=>{const m=mins(build(p,id,w,l));ok(m>=8&&m<=(p.disc==='running'?80:45),`${t} ${m.toFixed(1)}`)}));
+test('a movement never lasts more than a minute, except when running',()=>each((p,id,w,l,t)=>{if(p.disc!=='running')for(const i of build(p,id,w,l).items)if(!i.ex)ok(i.sec<=60,`${t} ${i.title} ${i.sec}`)}));
+test('left always comes with right, also when the session is short or the day is orange',()=>each((p,id,w,l,t)=>{for(const o of [{},{version:20},{version:10},{light:'orange'}]){const n=build(p,id,w,l,o).items.map(i=>i.title||'');eq(n.filter(x=>x.endsWith(', left')).length,n.filter(x=>x.endsWith(', right')).length,t+JSON.stringify(o))}}));
+test('shorter versions are shorter, the short one fits a quarter of an hour, and none ends on a break',()=>each((p,id,w,l,t)=>{const [a,b,c]=[30,20,10].map(v=>build(p,id,w,l,{version:v}));ok(mins(b)<mins(a)&&mins(c)<=mins(b)&&mins(c)<=15,`${t} ${[a,b,c].map(mins)}`);for(const s of [b,c]){const m=main(s);if(m.length)ok(m[m.length-1].title!=='Rest'||m.length===1,t)}}));
+test('an orange day asks less',()=>each((p,id,w,l,t)=>{const g=mins(build(p,id,w,l)),o=mins(build(p,id,w,l,{light:'orange'}));ok(o<g||o===g&&p.id==='strength12'&&w%4<2,`${t} ${o} ${g}`)}));
+test('lighter weeks are lighter than the week before',()=>{for(const p of P)if(p.disc!=='running')for(const l of [1,2,3])for(const w of [4,8]){const sum=k=>p.sessions.reduce((a,s)=>a+mins(build(p,s.id,k,l)),0);ok(sum(w)<sum(w-1)*.9,`${p.id} level ${l} week ${w}`)}});
+test('each level asks more than the one below',()=>{for(const p of P)if(p.disc!=='running')for(let w=1;w<=p.weeks;w++){const sum=l=>p.sessions.reduce((a,s)=>a+mins(build(p,s.id,w,l)),0);ok(sum(2)>=sum(1)&&sum(3)>=sum(2)*.95,`${p.id} week ${w}: ${[1,2,3].map(sum).map(Math.round)}`)}});
+test('each level also has movements of its own',()=>{for(const p of P)if(!['running','strength'].includes(p.disc))for(const s of p.sessions)for(const w of [2,6]){const n=[1,2,3].map(l=>names(build(p,s.id,w,l)));ok(n[1].some(x=>!n[0].includes(x))&&n[2].some(x=>!n[1].includes(x)),`${p.id} ${s.id} ${w}`)}});
+test('the program changes from one phase to the next',()=>{for(const p of P)if(p.disc!=='running')for(const s of p.sessions)for(const l of [1,2,3]){const a=names(build(p,s.id,2,l)),b=names(build(p,s.id,6,l));ok(b.some(x=>!a.includes(x)),`${p.id} ${s.id} level ${l}`)}});
+test('reps and seconds are both used, outside running',()=>{for(const p of P)if(p.disc!=='running')for(const l of [1,2,3]){const i=p.sessions.flatMap(s=>build(p,s.id,2,l).items);ok(i.some(x=>x.reps||x.unit==='reps')&&i.some(x=>x.t==='timed'&&!x.reps),p.id)}});
+test('running, easy level: exactly the NHS intervals',()=>{
+  const m=l=>l.map(i=>[i.title,i.sec/60]),r=find('running9'),of=(w,d)=>m(sessionAt(r,d,{week:w,level:1}).blocks[1].items);
+  eq(of(1,'A').length,15);eq(of(1,'A').slice(0,2),[['Run',1],['Walk',1.5]]);eq(of(2,'B').filter(x=>x[0]==='Run'),Array(6).fill(['Run',1.5]));
+  eq(of(3,'A'),[['Run',1.5],['Walk',1.5],['Run',3],['Walk',3],['Run',1.5],['Walk',1.5],['Run',3]]);eq(of(4,'C'),[['Run',3],['Walk',1.5],['Run',5],['Walk',2.5],['Run',3],['Walk',1.5],['Run',5]]);
+  eq(of(5,'C'),[['Run',20]]);eq(of(6,'B'),[['Run',10],['Walk',3],['Run',10]]);eq([7,8,9].map(w=>of(w,'A')[0][1]),[25,28,30]);eq(NHS.length,9)});
+test('running, other levels: the week never grows by more than a fifth',()=>{const r=find('running9');for(const l of [2,3]){const t=w=>r.sessions.flatMap(s=>sessionAt(r,s.id,{week:w,level:l}).blocks[1].items).filter(i=>i.title!=='Walk').reduce((a,i)=>a+i.sec,0)/60;let best=t(1);for(let w=2;w<=9;w++){ok(t(w)<=best*1.2,`level ${l} week ${w}: ${t(w)} after ${best}`);best=Math.max(best,t(w))}}});
+test('strength works every large muscle at least twice a week, with and without weights',()=>{const p=find('strength12');for(const bare of [false,true])for(const l of [1,2,3])for(const w of [2,6,10]){const n={};for(const s of p.sessions){const load=loadOf({blocks:s.at(w,l,{bare})},map);for(const g of ['legs','push','pull'])if(load[g])n[g]=(n[g]||0)+1}ok(n.legs>=2&&n.push>=2&&n.pull>=2,`${bare} ${l} ${w} ${JSON.stringify(n)}`)}});
+test('without weights means without weights',()=>{const p=find('strength12');for(const l of [1,2,3])for(const id of exercisesOf(p,{level:l,bare:true}))ok(!map[id].steps.some(s=>s.kg>2)&&!map[id].eq.some(e=>/weight|kettlebell|dumbbell|band|wheel/.test(e)),id);ok(exercisesOf(p,{level:2}).some(id=>/^w-/.test(id)))});
+test('no exercise appears twice in one session',()=>{const p=find('strength12');for(const bare of [false,true])for(const l of [1,2,3])for(let w=1;w<=12;w++)for(const s of p.sessions){const e=s.at(w,l,{bare}).flatMap(b=>b.items.map(i=>i.ex)).filter(Boolean);eq(new Set(e).size,e.length,`${bare} ${l} ${w} ${s.id} ${e}`)}});
+test('no hard day for the same muscles two days running',()=>{for(const p of P){const s=[...p.sessions].sort((a,b)=>a.day-b.day);s.forEach((x,i)=>{const y=s[(i+1)%s.length],gap=(y.day-x.day+7)%7;if(gap===1){const a=loadOf(x,map),b=loadOf(y,map);ok(!Object.keys(a).some(g=>a[g]>=HARD&&b[g]>=HARD),`${p.id} ${x.id}${y.id}`)}})}});
+test('jumping can be switched off',()=>{for(const [a,b] of Object.entries(QUIET))ok(MOVES[a].jump&&!MOVES[b].jump,a);const p=find('cardio8'),jumps=new Set(Object.values(MOVES).filter(m=>m.jump).map(m=>m.title));for(const l of [1,2,3])for(let w=1;w<=8;w++)for(const s of p.sessions)ok(!build(p,s.id,w,l,{},{quiet:true}).items.some(i=>jumps.has(i.title)),`${s.id} ${l} ${w}`);ok(build(p,'A',2,3).items.some(i=>jumps.has(i.title)))});
+test('the marks for harder levels work',()=>{eq([1,2,3].map(l=>steps('squat +plank ++crow',l).length),[1,2,3]);eq(steps('squat:r8/10/12',2,{up:2})[0].reps,14);eq(steps('squat:r8/10/12',2,{soft:true})[0].reps,8)});
+test('sources and checks are complete',()=>{for(const p of P){ok(p.sources.length>=2&&p.sources.every(s=>/^https:\/\//.test(SOURCES[s].url)&&SOURCES[s].what),p.id);ok(p.checks.length>=2&&p.checkWeeks[0]===1&&p.checkWeeks.at(-1)===p.weeks,p.id);ok(p.guide.length>=3&&p.about&&p.phases.length>=Math.ceil(Math.min(p.weeks,12)/4),p.id)}});
+
+const running=(id,o={})=>({...fresh(),active:{programId:id,start:'2027-01-04',weeks:12,breaks:[],...o}});
+test('someone in the middle of an older program keeps it',()=>{eq(programOf(running('strength12')).levels,undefined);eq(programOf(running('strength12')).sessions[0].name,'Squat, row and press');eq(programOf(running('supple6')).weeks,6);eq(programOf(running('strength12',{v:3})).levels,true)});
+test('a new start remembers the level and what you have',()=>{const a=startOf(find('strength12'),'2027-01-04',{level:3,bare:true,quiet:true,perWeek:3});eq([a.v,a.level,a.bare,a.quiet,a.weeks],[3,3,true,false,12]);eq(startOf(find('gentle8'),'2027-01-04',{level:3}).level,undefined);const s=validate({...fresh(),active:a});eq(aboutOf(s),{level:3,bare:true,quiet:false})});
+test('a wrong level in a backup is refused',()=>{for(const level of [0,4,'2'])ok((()=>{try{validate({...fresh(),active:{...startOf(find('yoga10'),'2027-01-04'),level}});return false}catch{return true}})(),String(level))});
+test('a copy can be edited, saved and shared',()=>{for(const p of P){const c=copyProgram(p,PROGRAMS,{level:1});ok(c.custom&&!c.levels&&c.sessions.every(s=>s.blocks.length>2&&!s.at&&s.blocks.every(b=>!['circuit','run'].includes(b.kind))),p.id);validate({...fresh(),programs:[c]});const back=readShare(shareText('program',c,[]),()=>'x').item;eq(back.sessions.length,p.sessions.length)}});
+test('the setup finds a program for every wish',()=>{const id=o=>recommend(o).id;eq(id({goal:'run'}),'running9');eq(id({goal:'fit'}),'cardio8');eq(id({goal:'calm'}),'yoga10');eq(id({goal:'calm',likes:['pilates']}),'pilates10');eq(recommend({goal:'strong'}).bare,true);eq(recommend({goal:'strong',eq:['weights']}).bare,false)});
+test('each week of the calendar builds with its own week',()=>{const s=running('yoga10',{v:3,weeks:10,level:1});eq(weekView(s,'2027-01-20').weekOf,{A:3,B:3,C:3})});

@@ -1,0 +1,18 @@
+import {test,eq,ok} from './harness.js';
+import {fresh,validate} from '../app/js/store.js';
+import {VIDEOS} from '../app/js/content/videos.js';
+import {videoId,picture,findVideos,allVideos} from '../app/js/engine/videos.js';
+import {LINKS} from '../app/js/content/sports.js';
+const S=(v={},links=[])=>({...fresh(),links,videos:{...fresh().videos,...v}});
+const flat=l=>l.flatMap(x=>x.items);
+test('a video is recognised from any YouTube address',()=>{for(const u of ['https://www.youtube.com/watch?v=Wk9gx9zuHXA','https://youtu.be/Wk9gx9zuHXA?si=x','https://m.youtube.com/watch?app=x&v=Wk9gx9zuHXA','https://www.youtube.com/shorts/Wk9gx9zuHXA','https://youtube.com/live/Wk9gx9zuHXA'])eq(videoId(u),'Wk9gx9zuHXA',u)});
+test('nothing else is',()=>{for(const u of ['https://evil.com/watch?v=Wk9gx9zuHXA','https://youtube.com.evil.com/watch?v=Wk9gx9zuHXA','http://www.youtube.com/watch?v=Wk9gx9zuHXA','https://www.youtube.com/watch?v=Wk9"><b>xx','https://www.youtube.com/','javascript:alert(1)','',null,'https://notyoutu.be/Wk9gx9zuHXA'])eq(videoId(u),null,String(u))});
+test('the picture comes from YouTube only, or there is none',()=>{eq(picture('https://youtu.be/Wk9gx9zuHXA'),'https://i.ytimg.com/vi/Wk9gx9zuHXA/mqdefault.jpg');eq(picture('https://vimeo.com/1'),null)});
+test('31 videos from each channel, each one once, all usable',()=>{const by=b=>VIDEOS.filter(v=>v.by===b).length;eq([by('Charlie Follows'),by('growingannanas')],[31,31]);eq(new Set(VIDEOS.map(v=>v.id)).size,62);for(const v of VIDEOS){eq(videoId(v.url),v.id);ok(v.title&&v.min>=5&&v.min<=45&&[1,2,3].includes(v.level)&&v.disc,v.id)}for(const l of LINKS)ok(VIDEOS.some(v=>v.url===l.url),l.title)});
+test('titles say what it is, never what your body should become',()=>{for(const v of VIDEOS)ok(!/burn|fat|tone|toned|abs\b|slim|calor|killer|sweat|shred|weight loss|lose/i.test(v.title),v.title);const t=VIDEOS.map(v=>v.title+v.by+v.min);eq(new Set(t).size,62)});
+test('filters reorganise the list',()=>{const all=findVideos(S(),{disc:'all',len:'all'});eq(flat(all).length,62);ok(all.length>=6);const y=findVideos(S(),{disc:'yoga',len:'short'});ok(flat(y).length>0&&flat(y).every(v=>v.disc==='yoga'&&v.min<=15));eq(flat(findVideos(S(),{disc:'pilates',len:'all'})).length,3)});
+test('favourites come first, without leaving their section',()=>{const l=findVideos(S({fav:['jDflawOlIU0']}),{disc:'all',len:'all'});eq([l[0].name,l[0].items.length],['Favourites',1]);eq(flat(l).length,63)});
+test('a video can move to a section of your own, or be hidden',()=>{const s=S({sections:[{id:'s1',name:'Sunday'}],place:{Wk9gx9zuHXA:'s1'},hidden:['jDflawOlIU0']});const l=findVideos(s,{disc:'all',len:'all'});eq(l.find(x=>x.id==='s1').items.map(v=>v.id),['Wk9gx9zuHXA']);ok(!flat(l).some(v=>v.id==='jDflawOlIU0'));eq(flat(findVideos(s,{disc:'s1',len:'all'})).length,1);ok(!flat(findVideos(s,{disc:'yoga',len:'all'})).some(v=>v.id==='Wk9gx9zuHXA'))});
+test('a section that is gone sends its videos back',()=>{const s=S({place:{Wk9gx9zuHXA:'gone'}});ok(flat(findVideos(s,{disc:'yoga',len:'all'})).some(v=>v.id==='Wk9gx9zuHXA'))});
+test('links added in 2.1 are still there',()=>{const s=S({},[{id:'1',title:'Mine',url:'https://vimeo.com/1'},{id:'2',title:'Mine too',url:'https://youtu.be/Wk9gx9zuHXA'}]);eq(allVideos(s).filter(v=>v.own).map(v=>v.id),['1','2']);const l=findVideos(s,{disc:'all',len:'all'}).find(x=>x.id==='own');eq(l.items.length,2);eq(flat(findVideos(s,{disc:'all',len:'short'})).filter(v=>v.own).length,0)});
+test('old profiles get the new fields, damaged ones are refused',()=>{const s=fresh();delete s.videos;eq(validate(s).videos.fav,[]);for(const v of [{fav:'x'},{sections:[{id:1}]},{place:[]}]){let no=false;try{validate({...fresh(),videos:v})}catch{no=true}ok(no,JSON.stringify(v))}});

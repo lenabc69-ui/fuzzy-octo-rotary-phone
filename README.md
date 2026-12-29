@@ -1,78 +1,30 @@
-# Steady, your training app
+# Steady
 
-"Steady" is a working name. To change it, search for it in `index.html`, `manifest.webmanifest` and `js/app.js`.
+A calm training companion for the phone. Pick a program or a single workout, follow the figure, and keep your log to yourself.
 
-## Open it on your Mac
+**Open the app:** https://lenabc69-ui.github.io/fuzzy-octo-rotary-phone/app/
 
-1. Open the Terminal app.
-2. Type `cd ` (with a space after it), drag the `training-app` folder into the window, and press Enter.
-3. Paste this and press Enter:
+On Android, open it in Chrome, tap the three dots, then **Add to Home screen** or **Install app**.
 
-```bash
-python3 -m http.server 8123
-```
+- **Eight programs:** calisthenics at home (12 weeks), gentle start, and one for each of strength, yoga, Pilates, running, cardio and core, mobility and flexibility.
+- **Workouts by time, difficulty, equipment and discipline:** yoga, Pilates, calisthenics, weights, kettlebell, stretching, mobility, cardio at home, core, running and walking. Some are Tabata, circuits or every-minute workouts.
+- **A week that adapts:** say which days you can train and the sessions are put back in order.
+- **Suggestions from what you really did.** You always decide.
+- **Your own workouts and programs,** which you can share as a file, or import from a PDF.
+- **Time, reps and an estimate of calories,** with curves over weeks, months and years.
+- **A calendar of the year** with your sessions, done and planned.
+- **Several profiles** on one phone, each with its own log.
+- No account, no ads, no tracking. Your training log stays in your own browser.
+- Works offline once installed.
 
-4. In Chrome, go to `http://localhost:8123`.
+Steady gives general information, not medical advice. The programs have not been reviewed by a health professional. If you have an injury, a medical condition or are pregnant, ask one before you start.
 
-Keep the Terminal window open while you use the app. Double-clicking `index.html` does not work: browsers block this kind of app when it is opened as a file.
+## Credits
 
-To look at another day, add a date to the address: `http://localhost:8123/?day=2027-01-20`. Anything you log there is saved under that date.
+Idea, choices and direction by **Léna Boni Collomb** ([lenabc69-ui](https://github.com/lenabc69-ui)). Code written with Claude, by Anthropic.
 
-## Put it on your Android phone
+PDFs are read with [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla, under the Apache License 2.0 (`app/vendor/pdfjs/LICENSE`). That part keeps its own licence.
 
-The app needs a secure web address (https) to install, work offline and keep the screen on. GitHub Pages gives you one for free, but you need a GitHub account and the app's code is public. Your log is never part of the code: it stays on your phone.
+## Rights
 
-Once it is online, open the address in Chrome on your phone, tap the three dots, then **Add to Home screen** or **Install app**.
-
-## Use it
-
-- **Home**: today's session, sleep, mobility and your week.
-- **Start a session**: a short check-in, then a green, orange or red light. Green is the full session, orange is lighter, red means go gently or rest. Low mood alone never cuts a session: you choose.
-- **During a session**: correct a set with + and −. The menu lets you swap an exercise, change the version or weight, add a set, or stop because something hurts. If you close the app, the session waits for you.
-- **Levels**: the app suggests a harder or easier step. Nothing changes until you accept.
-- **Program**: move a session, make a week lighter, or take a break. Breaks freeze the 12 weeks.
-- **Mobility**: a morning flow that evolves, with a check every 28 days.
-- **Sports**: yoga and Pilates flows, video links, and a log for anything else.
-- **Progress**: minutes, steps, tests and history. Tap an entry to correct or delete it.
-
-## Your data
-
-Everything is saved in the browser you use, on that device. The Mac and the phone do not share data.
-
-- **Back up**: Settings, Save a backup. Do it about once a month. Clearing Chrome's site data or uninstalling the app deletes your log.
-- **Restore**: Settings, Bring back a backup.
-- **Delete**: Settings, Delete all my data.
-
-## Change it later
-
-In the app, with no code: create or copy a program, edit its sessions, sets, rest and days, create an exercise, add a video link.
-
-In the code:
-
-| To change | Look in |
-|---|---|
-| Built-in exercises and their steps | `js/content/exercises.js` |
-| The 12-week program | `js/content/program.js` |
-| Mobility, stretching, yoga and Pilates | `js/content/mobility.js`, `js/content/sports.js` |
-| Advice and sources | `js/content/advice.js` |
-| Colours | `css/app.css` |
-| A new section | `js/app.js`, where a comment shows the two places |
-
-If you add a file, also add it to the list in `sw.js`, or it will be missing offline.
-
-After a change, run the tests from the `training-app` folder:
-
-```bash
-/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc -m tests/run.js
-```
-
-The last line should say `0 failed`.
-
-## Limits
-
-- It cannot see your form or judge pain. This is general information, not medical advice. Stop if you have pain, dizziness or anything unusual, and ask a professional about an injury, pregnancy or a medical condition.
-- It sends no notifications.
-- The rules for moving up, moving down and lighter days are sensible starting points, not proven for you. You can always refuse a suggestion.
-- Session lengths are estimates.
-- YouTube links need internet.
-- It has not been tested on a real Android phone yet. Check sound, vibration, the screen staying on and installing first.
+© 2026 Léna Boni Collomb. All rights reserved. See [LICENSE](LICENSE). Please ask before reusing any of it.

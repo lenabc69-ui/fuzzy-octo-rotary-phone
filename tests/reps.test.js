@@ -1,0 +1,11 @@
+import {test,eq,ok} from './harness.js';
+import * as P from '../app/js/engine/player.js';
+import {waitTime} from '../app/js/engine/wait.js';
+import {estimate} from '../app/js/engine/session.js';
+const items=[{t:'timed',title:'Squats',sec:36,reps:12,pose:'squat',note:''},{t:'timed',title:'Rest',sec:20,pose:'stand',note:''},{t:'timed',title:'Plank',sec:40,pose:'pushup',note:''}];
+const draft=wait=>P.startDraft({name:'x',version:20,items},{date:'2027-01-01',kind:'sport',wait},0);
+test('a step with reps waits for you, however long you take',()=>{const d=draft(3);eq([d.phase,d.endAt],['count',null]);eq(P.tick(d,200000),[]);eq(d.i,0)});
+test('Done moves on to the rest, and the reps are counted',()=>{const d=draft(3);P.counted(d,50000);eq([d.i,d.phase],[1,'run']);eq(d.active,50000);P.tick(d,70000);eq([d.i,d.phase],[2,'run']);P.tick(d,110000);const l=P.finish(d,110000);eq([l.reps,l.moves],[12,2])});
+test('skipping a step does not count its reps',()=>{const d=draft(0);P.skip(d,5000);eq(P.finish(d,5000).reps,undefined)});
+test('reps have their time in the total, and need no set-up time',()=>{eq(waitTime(items,5),0);eq(estimate({items},5),96)});
+test('leaving and coming back keeps the step',()=>{const d=draft(3);P.wake(d,90000);eq([d.phase,d.i],['count',0]);P.back(d,91000);eq(d.phase,'count')});
