@@ -1,6 +1,12 @@
 // The ready-made programs. Add one here and it appears in the app.
 import {CALISTHENICS} from './program.js';
 import {timed} from '../engine/compose.js';
+import {STRENGTH} from './programs/strength.js';
+import {RUNNING} from './programs/running.js';
+import {CARDIO} from './programs/cardio.js';
+import {YOGA} from './programs/yoga.js';
+import {PILATES} from './programs/pilates.js';
+import {SUPPLE} from './programs/mobility.js';
 const x=(ex,sets,rest)=>({ex,sets,rest}),m=(list,sec=40)=>list.trim().split(/\s+/).flatMap(k=>timed(k,sec));
 const item=(title,sec,pose,note='')=>({title,sec,pose,note});
 // A quiet quarter of an hour that suits everyone.
@@ -8,7 +14,7 @@ export const GENTLE=[item('Spine waves',90,'fours'),item('Shoulder circles',60,'
 const breath=item('Slow breathing',60,'savasana','Long breaths out.');
 const warmA=m('march catcow squatreach shcircle',35),warmB=[...m('catcow rollbridge',35),...m('lungerot',25),...m('shcircle',35)];
 
-export const PROGRAMS=[CALISTHENICS,
+const [GENTLE8,OLD_STRENGTH,OLD_SUPPLE]=[
 {id:'gentle8',name:'Gentle start',weeks:8,builtIn:true,waves:true,needs:[],
  about:'Whole-body basics without equipment, for a first time or after a long pause. Three sessions a week, 15 to 20 minutes each.',
  rules:{maxRow:2},extras:[],gentle:GENTLE,sessions:[
@@ -29,20 +35,34 @@ export const PROGRAMS=[CALISTHENICS,
  {id:'C',name:'Spine and back',day:3,blocks:[{kind:'warm',items:m('catcow rollbridge')},{kind:'flow',items:m('spinewave openbook sphinx thread seattwist latst puppy',50)},{kind:'super',items:[x('arch',2,25),x('b-plank',2,30)]},{kind:'cool',items:[...m('lietwist',30),breath]}]},
  {id:'D',name:'Whole-body reset',day:5,blocks:[{kind:'warm',items:m('shcircle squatreach')},{kind:'flow',items:m('legswing lungerot inchworm hip90 pancake tabletop squathold downdog pigeon',50)},{kind:'super',items:[x('b-toetap',2,25),x('b-plank',2,30)]},{kind:'cool',items:[...m('legsup',60),breath]}]}]},
 ];
+const mine=(p,legacy)=>({...p,gentle:GENTLE,...(legacy?{legacy}:{})});
+// The detailed programs. Two of them replace an older one: whoever is in the middle of that one can finish it.
+export const PROGRAMS=[CALISTHENICS,GENTLE8,mine(STRENGTH,OLD_STRENGTH),mine(YOGA),mine(PILATES),mine(SUPPLE,OLD_SUPPLE),mine(RUNNING),mine(CARDIO)];
 // The setup for new people.
-export const GOALS={start:'Get moving again',strong:'Get stronger',supple:'Move more freely',skills:'Learn a handstand or L-sit'};
+export const GOALS={start:'Get moving again',strong:'Get stronger',supple:'Move more freely',run:'Run, or run further',fit:'Get fitter and sweat',calm:'Yoga or Pilates',skills:'Learn a handstand or L-sit'};
 export const GEAR={weights:'Dumbbells or a kettlebell',band:'Resistance band',wheel:'Ab wheel',blocks:'Yoga blocks'};
-export function recommend({goal='start',level=1,days=3,eq=[]}={}){
-  const all=['weights','band','wheel','blocks'].every(k=>eq.includes(k));
-  let id='gentle8',why='No equipment needed. Each exercise starts at a step that suits your level.';
-  if(goal==='supple'){id='supple6';why='Mostly movement and stretching, with a little core work.'}
-  else if(goal==='skills'&&level>=2&&all){id='calisthenics12';why='Handstand and L-sit first, with strength around them. Week 1 tests set your steps.'}
-  else if(goal!=='start'&&eq.includes('weights')){id='strength12';why=goal==='skills'?'A solid base first. The 12-week calisthenics program is a good next step.':'Your weights are enough. The app suggests when to go heavier.'}
-  else if(goal==='skills')why='A base without equipment first. The 12-week calisthenics program needs a kettlebell, a band, an ab wheel and blocks.';
-  const p=PROGRAMS.find(q=>q.id===id);return {id,why,perWeek:Math.max(2,Math.min(7,days))};
+export function recommend({goal='start',level=1,days=3,eq=[],likes=[]}={}){
+  const has=eq.includes('weights'),all=['weights','band','wheel','blocks'].every(k=>eq.includes(k)),mat=likes.includes('pilates')&&!likes.includes('yoga');
+  const [id,why]={
+    supple:()=>['supple6','Four short sessions: stretching, and strength through the full range.'],
+    run:()=>['running9',level===1?'It starts with one minute of running at a time.':'It starts from what you already run, and builds from there.'],
+    fit:()=>['cardio8','Intervals and core, no equipment. Jumping is optional.'],
+    calm:()=>mat?['pilates10','You like Pilates: this one builds up to the whole mat.']:['yoga10','The shapes first, then they join up into a flow.'],
+    strong:()=>['strength12',has?'Your weights are enough. The app suggests when to go heavier.':'It has a version without weights, and you can switch the day you get some.'],
+    skills:()=>level>=2&&all?['calisthenics12','Handstand and L-sit first, with strength around them. Week 1 tests set your steps.']:has?['strength12','A solid base first. The 12-week calisthenics program is a good next step.']:['strength12','A base without equipment first. The 12-week calisthenics program needs a kettlebell, a band, an ab wheel and blocks.'],
+    start:()=>['gentle8','No equipment needed. Each exercise starts at a step that suits your level.'],
+  }[goal]();
+  return {id,why,perWeek:Math.max(2,Math.min(7,days)),bare:id==='strength12'&&!has};
+}
+// Every exercise with steps that a program can ask for.
+export function exercisesOf(p,o={}){
+  const blocks=p.sessions.flatMap(s=>s.at?Array.from({length:p.weeks},(_,w)=>s.at(w+1,o.level||2,o)).flat():s.blocks);
+  return [...new Set(blocks.flatMap(b=>b.items.map(i=>i.ex)).filter(Boolean))];
 }
 // Starting steps from the level someone gives. Steps they already have are never touched.
-export function startingLevels(p,level,map,have={}){
-  const out={};for(const s of p.sessions)for(const b of s.blocks)for(const i of b.items){const e=map[i.ex];if(e&&e.by&&have[e.id]==null)out[e.id]=e.by[level-1]}
+export function startingLevels(p,level,map,have={},o={}){
+  const out={};for(const id of exercisesOf(p,{level,...o})){const e=map[id];if(e&&e.by&&have[id]==null)out[id]=e.by[level-1]}
   return out;
 }
+// What the app remembers about a program that starts.
+export const startOf=(p,start,{level=2,bare=false,quiet=false,perWeek}={})=>({programId:p.id,start,weeks:p.weeks,breaks:[],perWeek,v:3,...(p.levels?{level,bare:!!p.bareOk&&bare,quiet:!!p.jumps&&quiet}:{})});

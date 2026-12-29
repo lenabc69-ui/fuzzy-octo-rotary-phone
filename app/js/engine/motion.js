@@ -1,7 +1,7 @@
 // Turns key drawings into a smooth movement.
 import {POSES} from '../content/poses.js';
 import {MOTIONS,NAMES,BY_POSE} from '../content/motions.js';
-const STEPS=6,TAU=2*Math.PI,far=(a,b,c,d)=>Math.hypot(c-a,d-b);
+const STEPS=12,TAU=2*Math.PI,far=(a,b,c,d)=>Math.hypot(c-a,d-b);
 
 // Which movement belongs to a name. null means a hold.
 export function motionOf(name,pose,counted=false){
@@ -25,16 +25,26 @@ export function between(a,b,t){
   return o;
 }
 const full=(x,p)=>({h:x.h,l:x.l,c:x.c||[],p:x.p||p||[]});
-// Every drawing of one round, ready to play again and again.
+const easy=t=>(1-Math.cos(Math.PI*t))/2;
+// Every drawing of one round, ready to play again and again. t is the moment of each one, from 0 to 1.
 export function framesOf(key,pose){
   const base=POSES[pose]||POSES.mountain,m=key&&MOTIONS[key];
-  if(!m){const up=(y,k)=>76-(76-y)*k,b=full(base),big={...b,h:[b.h[0],up(b.h[1],1.025)],l:b.l.map(a=>a.map((v,i)=>i%2?up(v,1.025):v))};return {sec:4.4,list:round([b,big])}}
+  if(!m){const up=(y,k)=>76-(76-y)*k,b=full(base),big={...b,h:[b.h[0],up(b.h[1],1.025)],l:b.l.map(a=>a.map((v,i)=>i%2?up(v,1.025):v))};return {sec:4.4,tool:base.tool,...play([b,big])}}
   const things=(m.f.find(x=>x.p)||base).p,own=m.f.map(x=>full(x,things)); // the chair or wall stands still
-  return {sec:m.s*(m.loop?own.length:2*(own.length-1)),list:round(m.loop?[...own,own[0]]:own,m.loop)};
+  return {sec:m.s*(m.loop?own.length:2*(own.length-1)),spine:m.spine,tool:m.tool||base.tool,main:0,...(m.loop?circle(own):play(own))};
 }
-function round(k,loop){
-  const out=[];
-  for(let i=0;i<k.length-1;i++)for(let s=0;s<STEPS;s++){const t=(1-Math.cos(Math.PI*s/STEPS))/2,a=k[i],b=k[i+1],z=q=>a[q].map((v,j)=>between(v,b[q][j],t).map((n,k)=>k%2?Math.min(n,74):n));out.push({h:line(a.h,b.h,t),l:z('l'),p:z('p'),c:a.c.map((v,j)=>line(v,b.c[j],t))})}
-  out.push(k[k.length-1]);
-  return loop?out:[...out,...out.slice(0,-1).reverse()];
+const mid=(a,b,t)=>{const z=q=>a[q].map((v,j)=>between(v,b[q][j],t).map((n,k)=>k%2?Math.min(n,74):n));return {h:line(a.h,b.h,t),l:z('l'),p:z('p'),c:a.c.map((v,j)=>line(v,b.c[j],t))}};
+// Out and back like a real repetition: a controlled way out, a short stop, a slightly quicker way back, a short stop.
+function play(k){
+  const n=k.length-1,way=[];
+  for(let i=0;i<n;i++)for(let s=0;s<STEPS;s++){const g=(i+s/STEPS)/n,e=n===1?easy(g):easy(g)*.6+g*.4,q=Math.min(n-1e-9,e*n),a=Math.floor(q);way.push(mid(k[a],k[a+1],q-a))}
+  way.push(k[n]);
+  const N=way.length-1,out=way.map((f,i)=>[f,.5*i/N]),back=way.slice(0,-1).reverse().map((f,i)=>[f,.58+.34*(i+1)/N]);
+  const all=[...out,[k[n],.58],...back,[way[0],1]];return {list:all.map(x=>x[0]),t:all.map(x=>x[1])};
+}
+// Round and round without stopping at each drawing.
+function circle(k){
+  const n=k.length,list=[],t=[],soft=n===2;
+  for(let i=0;i<n;i++)for(let s=0;s<STEPS;s++){const g=s/STEPS;list.push(mid(k[i],k[(i+1)%n],soft?easy(g)*.5+g*.5:g));t.push((i+g)/n)}
+  return {list:[...list,list[0]],t:[...t,1]};
 }

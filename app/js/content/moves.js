@@ -94,6 +94,7 @@ chestwall|Chest stretch at the wall|wallchest|Turn away until you feel it. Easy.
 latst|Side and back stretch|sidebend|Reach long over your head.|s
 neck|Neck stretch|seated|Ear to shoulder, the other arm heavy.|s
 wristst|Wrist stretch|fours|Palms down, then backs of the hands. Very light.
+wristtable|Wrist stretch on a table|wallpush|Palms flat on the table, lean in a little. Then the backs of the hands.
 upperback|Hug and round|seated|Hug yourself, spread your shoulder blades.
 wristrock|Wrist rocks|fours|Fingers forwards, then towards your knees. No pain.
 shcircle|Shoulder circles|mountain|Slow and big. The rest of you stays still.
@@ -136,8 +137,112 @@ hiknees|High knees|highknee|Quick, light feet.|j
 skater|Skaters|skater|Jump side to side, land on a soft knee.|j
 sqjump|Squat jumps|goblet|Small jumps, quiet landings.|j
 burpee|Burpees|climber|Your own rhythm. Step instead of jumping any time.|wj
+lizard|Lizard|lizard|Both hands inside your foot. Forearms down only if it is easy.|s
+sideangle|Extended side angle|sideangle|Forearm on your thigh, long line from heel to hand.|s
+eagle|Eagle|eagle|Cross your thighs, sit back a little. Toes on the floor is fine.|s
+halfmoon|Half moon|halfmoon|Bottom hand on a block or a chair. Hips stacked.|s
+camel|Camel|camel|Hands on your lower back first. Lift your chest, do not drop back.
+wheel|Full bridge, or an easy bridge|wheel|Only if your wrists and shoulders like it. The easy bridge counts just as much.|w
+dolphin|Dolphin|dolphin|Forearms down, hips high. Bend your knees if you round.
+splits|Front splits, hands on blocks|splits|Hips face forwards. Stop well before pain.|s
+sidelunge|Side lunges|sidelunge|Sit into one hip, the other leg stays long.
+cossack|Side lunges, low and slow|sidelunge|As low as your heel stays down. Hold on to something if you like.
+couch|Thigh stretch at the wall|lunge|Back foot up the wall, cushion under your knee, tuck your tailbone.|s
+leglifts|Seated leg lifts|pikesit|Lift your heels 2 cm, lower slowly.
+hamactive|Hamstring extensions|halfsplit|Bend and straighten your front knee. Long back.|s
+legraise1|Straight-leg lifts, on your back|hamsupine|Lift with your own strength, lower slowly.|s
+pass|Towel pass-throughs|mountain|Wide grip, straight arms. Only as far as it is easy.
+rolldown|Standing roll-down|fold|One vertebra at a time, down and up.
+goodfold|Wide-leg fold, in and out|pancake|Tip forwards for a breath, come back tall.
+palmlift|Palm lifts|fours|Fingers stay down, palms peel off.|w
+prying|Deep squat, side to side|squat|Shift your weight slowly. Heels down.
+scissors|Scissors|scissors|Long legs, small pulses. Your trunk stays still.
+legpull|Plank with leg lifts|pushup|Lift one leg a few centimetres, then the other. Hips still.|w
+hipdips|Side plank with hip dips|sideplank|Lower your hip a little, lift again. Bottom knee down is fine.|s
+updown|Forearm to straight-arm plank|forearm|One arm at a time. Swap the leading arm halfway.|w
+ribtwist|Seated turns, feet light|boat|Turn your ribs, not just your arms. Heels can stay down.
+revcrunch|Reverse curls|crunch|Knees to your chest, roll your tailbone up a little.
+closepush|Close push-ups|pushup|Hands under your shoulders, elbows along your ribs. Knees are fine.|w
+widesquat|Wide squats|squat|Feet wide, toes out, knees follow your toes.
+pulsesquat|Squat pulses|squat|Small and low.
+splitpulse|Split squat pulses|split|Small range, front heel heavy.|s
+longbridge|Glute bridges, heels further away|bridge|You feel the back of your thighs. Closer if they cramp.
+ytraise|Y and T raises|superman|Thumbs up, forehead down, slowly.
+wsplit|Split squats with weight|lungew|Weights by your sides, straight down.|se:weight
+sumo|Wide deadlifts|hinge|Feet wide, weight between them, flat back.|e:weight
+rowboth|Bent-over rows|bentrow|Flat back, both elbows to your hips.|e:weight
+pullover|Pullovers|pullover|Ribs down, arms long, slowly over your head.|e:weight
+latraise|Side raises|latraise|Light weights, up to shoulder height.|e:weight
+suitcase|Carry on one side|carry|One weight. Stay tall, do not lean.|se:weight
+wcalf|Calf raises with weight|calfraise|Slow down, tall up.|e:weight
+heelkick|Heel kicks|highknee|Heels towards your seat, light feet.|j
+jog|Jog on the spot|run|Easy, on the balls of your feet.|j
+fastfeet|Fast feet|run|Tiny quick steps. March quickly for no impact.|j
+skip|Skipping without a rope|calfraise|Small hops. Rise onto your toes for no impact.|j
+lungejump|Lunge jumps|lunge|Land softly. Step back instead any time.|j
+squatpunch|Squat, then punches|box|One squat, four punches.
+lungeknee|Reverse lunge and knee lift|lunge|Alternate. Hold a wall if you wobble.
+sideshuffle|Wide side steps, low|skater|Stay low, touch the floor if you can.
+halfjack|Half jacks|jack|Arms to shoulder height, step out one side at a time.
+slowpush|Slow push-ups|pushup|Three seconds down, one second up.|w
+declpush|Push-ups, feet raised|pushup|Feet on the chair, body in one line.|we:a sturdy chair
+pistolbox|Single-leg sit to stand|pistol|Sit down slowly on one leg, stand up. Touch the wall if you need to.|se:a sturdy chair
+splitslow|Slow split squats|split|Three seconds down, a short stop, then up.|s
+hamslide|Hamstring slides|bridge|Heels on a towel or in socks. Hips up, slide out, pull back in.
+suppull|Lying pull-downs|superman|Chest just off the floor, pull your elbows down to your ribs.
+rowslow|Doorway row, slow|invrow|Three seconds back, squeeze your shoulder blades.|e:a solid door frame
+plankreach|Plank, reach forward|pushup|One hand forwards, then the other. Hips stay still.|w
+hollowrock|Hollow rocks|hollow|Small rocks, your shape does not change.
+swing1|One-arm swings|hinge|Hips do the work. The other arm swings along.|se:weight
+clean|Cleans|kbrack|Close to your body, it lands softly on your forearm.|se:weight
+press1|One-arm press|kbrack|Squeeze your seat and ribs down, then press straight up.|se:weight
+cleanpress|Clean and press|kbover|One clean, one press, back down with control.|se:weight
+snatch|Snatches|kbover|In one move from between your legs to overhead. Only once cleans feel easy.|se:weight
+halo|Halos|halo|A slow circle around your head, change direction halfway.|e:weight
+windmill|Windmills|windmill|Eyes on the weight, push your hip out, back long. Start very light.|se:weight
+getuphalf|Half get-ups|getup|From lying to sitting tall, arm straight up. Slowly back.|se:weight
+getup|Turkish get-ups|getup|Lying to standing and back, one clear step at a time. Eyes on the weight.|se:weight
+highpull|High pulls|kbrack|Hips snap, elbow high, the weight stays close.|e:weight
+suitdead|Suitcase deadlifts|hinge|Weight beside one foot. Stand up without leaning.|se:weight
+rdl|Slow deadlifts|hinge|Push your hips back for three seconds, soft knees.|e:weight
+gobhold|Goblet squat hold|goblet|Sit low, chest up, elbows inside your knees.|e:weight
+glunge|Goblet reverse lunges|lungew|Weight at your chest. Step back, stand tall.|e:weight
+thruster|Goblet squat, press up|goblet|Use the push of your legs to send it overhead.|e:weight
+weightturn|Seated turns with a weight|boat|Turn your ribs, the weight just follows. Heels can stay down.|e:weight
+renegade|Plank rows|pushup|Feet wide, hips still, pull your elbow to your hip.|swe:weight
+triext|Lying triceps extensions|floorpress|Upper arms stay still, only your elbows bend.|e:weight
+revfly|Reverse flies|hinge|Lean forwards, open your arms with light weights.|e:weight
+stepw|Step-ups with weight|stepup|On a sturdy chair or step. Whole foot on it.|se:weight
+bulgw|Split squats, back foot raised|split|Weight in one hand, back foot on a chair.|se:weight
+kneepress|Half-kneeling press|kbpress|Ribs down, seat tight, press up without leaning.|se:weight
+marchw|Marching with a weight|kbrack|Hold it at your shoulder, lift your knees slowly, stay tall.|e:weight
+bridgew1|Single-leg bridge with weight|bridge1|Weight on your hip bone, press through your heel.|se:weight
 `;
 export const MOVES=Object.fromEntries(LIST.trim().split('\n').map(l=>{
   const [k,title,pose,note,f='']=l.split('|'),[flags,need]=f.includes('e:')?[f.slice(0,f.indexOf('e:')),f.slice(f.indexOf('e:')+2)]:[f,null];
   return [k,{key:k,title,pose,note,side:flags.includes('s'),wrists:flags.includes('w'),jump:flags.includes('j'),need}];
 }));
+
+// Seconds one repetition usually takes, when it is not three.
+export const TEMPO={tempo:5,slowpush:5,splitslow:5,rowslow:4,pikepush:4,birddog:4,deadbug:4,toetaps:3,legraise:4,crunch:4,squatfold:5,lungerot:5,thread:5,openbook:5,hip90:4,catcow:5,spinewave:5,spinestretch:6,saw:5,mermaid:6,swan:5,rollup:6,teaser:6,halfroll:5,rollbridge:6,legcircle:4,clam:3,sidelift:3,sidekick:3,inchworm:8,rolldown:8,wallslide:4,shcircle:4,ankle:4,legswing:2,hipcircle:4,scappush:4,wristrock:4,squatreach:4,palmlift:3,pass:5,prying:4,goodfold:5,hamactive:4,legraise1:4,leglifts:2,sidelunge:4,cossack:5,frog:5,puppy:5,crescent:5,
+  swing:2,swing1:2,clean:3,snatch:3,cleanpress:5,halo:5,windmill:7,getuphalf:7,getup:30,rdl:5,thruster:4,weightturn:3,renegade:4,suitdead:4,bulgw:4,kneepress:4,press1:4,floorpress:4,triext:4,hamslide:5,calf:2,wcalf:3,jacks:1,box:1,hiknees:1,climber:1,march:1,burpee:4,sqjump:3,skater:2,stepback:5,squatpunch:4,lungeknee:4,legstretch:2,dblstretch:4,crisscross:2,scissors:2,heeltap:2,revcrunch:3,ribtwist:2,hipdips:3,updown:4,legpull:3,shtaps:2,plankreach:3,hollowrock:2,pulsesquat:2,splitpulse:2,widesquat:3,longbridge:4,ytraise:4,suppull:4};
+// Movements that change sides on their own, one rep after the other.
+export const ALT=new Set('birddog deadbug toetaps revlunge shtaps climber climbslow legstretch crisscross scissors heeltap glunge wlunge kneedrive lungeknee skater sidelunge cossack hip90 plankreach legpull updown lungejump ribtwist weightturn hiknees march marchw box lungerot thread openbook ankle legcircle'.split(' ').filter(k=>MOVES[k]&&!MOVES[k].side));
+// The part of the body each movement asks most of. Used to alternate muscles within a workout.
+const G={push:'scappush wallpush tablepush kneepush pushups slowpush closepush declpush pikepush press press1 kneepress floorpress sqpress triext latraise cleanpress',
+  pull:'wallslide invrow rowslow row1 rowboth renegade suppull ytraise pullover curl revfly highpull superman',
+  legs:'sitstand squat tempo widesquat pulsesquat splitsq splitslow splitpulse revlunge lungeknee stepup pistolbox wallsit calf wcalf sidelunge cossack sqjump goblet gobhold glunge wlunge wsplit bulgw stepw thruster skater sqreach lungejump',
+  hinge:'warrior3 bridge bridge1 longbridge hamslide wbridge bridgew1 dead rdl rdl1 sumo suitdead swing swing1 clean snatch',
+  core:'crescent kneedrive plank fplank sideplank sideknee hipdips updown legpull plankreach shtaps hollow hollowrock boat boatbent ribtwist crunch revcrunch legraise heeltap crisscross scissors toetaps deadbug birddog bear bearwalk carry suitcase weightturn halo windmill getuphalf getup marchw climbslow crow dolphin'};
+export const AREA=Object.fromEntries(Object.entries(G).flatMap(([a,l])=>l.split(' ').map(k=>[k,a])));
+
+// A close relative of the same difficulty, for the other version of a workout. Reps stay reps, holds stay holds.
+export const TWIN=Object.fromEntries(`child happy,puppy thread,thread openbook,openbook seattwist,seattwist lietwist,lietwist openbook,seatfold hamfloor,butterfly happy,crescent latst,latst crescent,sphinx cobra,cobra sphinx,chestwall upperback,fig4 butterfly,frog pancake,pancake frog,halfsplit hamfloor,hamfloor legsup,couch lizard,lizard couch,hipflex quad,quad hipflex,calfst ankle,lunge hipflex,highlunge warrior1,warrior1 highlunge,warrior2 sideangle,triangle sideangle,sideangle triangle,warrior3 eagle,eagle tree,tree eagle,halfmoon warrior3,chair squathold,squathold chair,camel tabletop,pigeon fig4,fold squathold,happy child,upperback neck,neck upperback,wristst palmlift,
+wallpush tablepush,tablepush wallpush,kneepush closepush,pushups slowpush,closepush slowpush,slowpush closepush,bridge longbridge,longbridge bridge,bridge1 hamslide,hamslide bridge1,squat widesquat,widesquat squat,revlunge splitsq,splitsq revlunge,tempo splitslow,splitslow tempo,superman suppull,ytraise suppull,suppull ytraise,invrow rowslow,rowslow invrow,wallsit chair,calf stepup,
+clam sidelift,sidelift clam,sidekick sidelift,legcircle legraise1,legraise1 legcircle,toetaps heeltap,heeltap toetaps,crisscross scissors,scissors crisscross,ribtwist crisscross,saw spinestretch,spinestretch saw,halfroll rolldown,rollbridge bridge,legstretch scissors,dblstretch revcrunch,swan suppull,mermaid latst,hundred legstretch,hundredeasy toetaps,rollup halfroll,teaser rollup,crunch revcrunch,revcrunch crunch,legraise revcrunch,deadbug legraise,updown shtaps,
+fplank bear,bear fplank,plank fplank,sideplank hipdips,hipdips sideplank,sideknee clam,hollow boat,boat hollow,boatbent toetaps,birddog bear,shtaps plankreach,plankreach shtaps,legpull updown,swim superman,dolphin fplank,bearwalk climbslow,climbslow bearwalk,bridgehold bridge,hollowrock hollow,
+goblet glunge,glunge wlunge,wlunge glunge,dead sumo,sumo dead,rdl dead,rowboth row1,row1 rowboth,press press1,press1 press,kneepress press1,pullover curl,carry suitcase,suitcase carry,marchw carry,swing1 swing,wbridge suitdead,suitdead wbridge,bridgew1 rdl1,rdl1 bridgew1,triext floorpress,floorpress triext,weightturn halo,halo weightturn,wsplit stepw,stepw wsplit,bulgw wsplit,gobhold goblet,windmill getuphalf,getuphalf windmill,wcalf stepw,latraise triext,clean swing1,thruster glunge,
+march sidestep,sidestep stepjack,stepjack sidestep,jacks heelkick,heelkick jog,jog heelkick,hiknees fastfeet,fastfeet hiknees,skater sideshuffle,squatpunch sqreach,sqreach squatpunch,sideshuffle halfjack,halfjack sideshuffle,lungeknee revlunge,skip jacks,box march,kneedrive march,climber fastfeet,stepback climbslow,sitstand squat,stepup revlunge,
+hip90 legswing,legswing hipcircle,hipcircle legswing,ankle legswing,pass shcircle,shcircle pass,wallslide pass,lungerot sidelunge,spinewave catcow,squatfold squatreach,squatreach prying,prying squatreach,scappush palmlift,palmlift wristrock,wristrock palmlift,inchworm rolldown,rolldown squatfold,cossack sidelunge,sidelunge lungerot,goodfold leglifts,leglifts goodfold,hamactive legraise1,tabletop downdog,downdog dolphin`.split(',').map(x=>x.trim().split(' ')));
+// Shapes you hold: never counted in reps.
+export const HOLDS=new Set('child puppy happy hamfloor legsup crescent latst sphinx cobra upperback neck butterfly fig4 pigeon frog pancake halfsplit couch lizard hipflex quad lunge highlunge warrior1 warrior2 warrior3 sideangle triangle eagle tree halfmoon chair squathold tabletop seattwist lietwist seatfold fold downdog dolphin plank fplank sideplank sideknee hollow boat boatbent bear bearwalk hundred hundredeasy swim plank wallsit gobhold carry suitcase wristst wristtable calfst chestwall climbslow camel wheel splits bridgehold'.split(' '));

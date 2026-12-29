@@ -1,18 +1,21 @@
 import {html,top,fig,chev,icon,choose,stepper,on,onInput,sheet,closeSheet,toast,plural} from './dom.js';
 import {S,save,today,map,ui,redraw,go,build,minutesOf,range,gear,stepOf,levelText,addDays,newId} from './ctx.js';
 import {niceDate,mondayOf,weekday,diffDays} from '../engine/dates.js';
-import {weekView,programsOf,programOf,blankProgram,blankSession,copyProgram,hasWork,weekMix} from '../engine/today.js';
+import {weekView,programsOf,programOf,aboutOf,blankProgram,blankSession,copyProgram,hasWork,weekMix} from '../engine/today.js';
 import {historyOf} from '../engine/insight.js';
 import {EXERCISES} from '../content/exercises.js';
 import {moving} from './moving.js';
 import {easyById} from '../content/easy.js';
 import {MOVES} from '../content/moves.js';
-import {startingLevels} from '../content/programs.js';
+import {heavy,keyOf,clampKg,suggestedKg} from '../engine/weight.js';
+import {levelCard,checksCard,inside,lineOf} from './plans.js';
 import {timed} from '../engine/compose.js';
 import {lineChart} from './charts.js';
 import {poseOf} from './home.js';
 import {poseIn} from './workouts.js';
+import {undoCard,plannedRow} from './week.js';
 import './files.js';
+import {running} from './plans.js';
 
 const DAY=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 export function program(){
@@ -20,13 +23,13 @@ export function program(){
   if(!v)return html`<div class="stack">${top('Program')}<section class="card gap3"><p>No program is running.</p><a class="btn main" href="#/programs">Choose a program</a></section></div>`;
   const c=v.clock,p=v.program,br=s.active.breaks,now=br.find(b=>b.from<=t&&(!b.to||t<b.to)),next=br.filter(b=>b.from>t),eased=s.easeWeeks.includes(mondayOf(t)),f=ui.brk,own=p.sessions.filter(hasWork).length,per=s.active.perWeek||own;
   const status={before:`Starts ${niceDate(s.active.start)}`,running:`Week ${c.week} of ${p.weeks}${p.phases?.[c.phase-1]?` · ${p.phases[c.phase-1]}`:''}`,paused:`Paused at week ${c.week}`,reentry:`Easing back in, before week ${c.week}`,finished:'Complete'}[c.status];
-  return html`<div class="stack">${top('Program')}
-  <section class="card gap3"><div class="gap2"><h2>${p.name}</h2><p>${status}</p></div><div class="bar" aria-hidden="true"><i style="width:${Math.round(100*(c.status==='before'?0:c.status==='finished'?p.weeks:c.week-1)/p.weeks)}%"></i></div>${c.status!=='finished'&&html`<p class="mut">Ends around ${niceDate(c.end)}. Breaks push this date back.</p>`}<a class="btn" href="#/programs">All programs</a></section>
+  return html`<div class="stack">${top('Program')}${undoCard()}
+  <section class="card gap3"><div class="gap2"><h2>${p.name}</h2><p>${status}</p></div><div class="bar" aria-hidden="true"><i style="width:${Math.round(100*(c.status==='before'?0:c.status==='finished'?p.weeks:c.week-1)/p.weeks)}%"></i></div>${c.status!=='finished'&&html`<p class="mut">Ends around ${niceDate(c.end)}. Breaks and sessions you move on push this date back.</p>`}<div class="split"><a class="btn" href="#/plan/${p.id}">Look inside</a><a class="btn" href="#/programs">All programs</a></div></section>
   <section class="card"><h2>${c.status==='before'?'Your first week':'This week'}</h2><ul class="list">${v.days.map(d=>{const k=d.main,x=k&&p.sessions.find(q=>q.id===k),e=!k&&d.extra&&easyById(d.extra);
     const name=x?(v.tests[k]?`Test day ${v.tests[k][1]}`:x.name):e?e.name:'Rest';
-    const sub=x?(d.done?'Done':`Session ${k}`):e?(d.extraDone?'Done':d.easy?'Easy session':'Optional stretching'):'';
+    const sub=x?(d.done?'Done':`Session ${k}${v.weekOf[k]&&v.weekOf[k]<c.week?`, from week ${v.weekOf[k]}`:''}${d.min&&d.min<30?`, ${d.min} min`:''}`):e?(d.extraDone?'Done':d.easy?'Easy session':'Optional stretching'):'';
     const inner=html`<span style="width:3.2em" class="mut">${DAY[weekday(d.date)]}</span><span class="grow"><b>${name}</b><small>${sub}</small></span>`;
-    return html`<li>${x||e?html`<a class="item" href="${x?'#/session/'+k:'#/flow/'+e.id}">${inner}${chev}</a>`:html`<div class="item">${inner}</div>`}</li>`})}</ul>${v.dropped.length>0&&html`<p class="mut">No room left for ${v.dropped.join(' and ')} this week. That is fine.</p>`}</section>
+    return html`<li>${x||e?html`<a class="item" href="${x?'#/session/'+k:'#/flow/'+e.id}">${inner}${chev}</a>`:html`<div class="item">${inner}</div>`}</li>${d.planned.map(q=>plannedRow(q,d.date===t))}`})}</ul>${v.dropped.length>0&&html`<p class="mut">No room left for ${v.dropped.join(' and ')} this week. That is fine, or change the week below.</p>`}${['running','before','reentry'].includes(c.status)&&html`<a class="btn" href="#/week">${icon('plan')}Change my week</a>`}</section>
   ${c.status==='running'&&html`<section class="card gap2"><h2>${eased?'Lighter week is on':'Need a lighter week?'}</h2><p class="mut">${eased?'One set less everywhere until Sunday.':'One set less everywhere until Sunday. The program keeps its pace.'}</p><button class="btn" data-act="easeToggle">${eased?'Back to normal':'Make this week lighter'}</button></section>`}
   <section class="card gap3"><h2>${now?'You are on a break':'Breaks and holidays'}</h2>
    ${now?html`<p>Since ${niceDate(now.from)}${now.to?`, back ${niceDate(now.to)}`:''}.</p><button class="btn main" data-act="backNow">I’m back</button>`
@@ -34,6 +37,7 @@ export function program(){
    ${next.map(b=>html`<div class="row between"><span>${niceDate(b.from)}${b.to?` to ${niceDate(addDays(b.to,-1))}`:''}</span><button class="btn plain" data-act="brDel" data-v="${b.from}">Cancel it</button></div>`)}
    ${br.some(b=>b.to&&b.to<=t)&&html`<details><summary>Past breaks</summary>${br.filter(b=>b.to&&b.to<=t).map(b=>html`<div class="row between"><span>${niceDate(b.from)}, ${plural(diffDays(b.from,b.to),'day')}</span><button class="btn plain" data-act="brDel" data-v="${b.from}">Remove</button></div>`)}</details>`}</section>
   ${own>0&&c.status!=='finished'&&html`<section class="card gap2">${choose('Sessions a week','perWeek',Array.from({length:8-Math.min(2,own)},(_,i)=>[i+Math.min(2,own),i+Math.min(2,own)]),per,{seg:true})}<p class="mut">${per<own?'The last ones of the week are left out.':weekMix(p,per)||'The program as it was made.'}</p></section>`}
+  ${c.status!=='finished'&&levelCard(p)}${checksCard(p)}
   <section class="card"><h2>Sessions</h2><ul class="list">${p.sessions.map(x=>html`<li><a class="item" href="#/session/${x.id}"><span class="grow"><b>${x.id} · ${x.name}</b><small>Usually ${DAY[x.day]}</small></span>${chev}</a></li>`)}</ul></section></div>`;
 }
 on({
@@ -51,11 +55,11 @@ onInput({brF:e=>{ui.brk.from=e.value},brT:e=>{ui.brk.to=e.value}});
 
 export function session(ref){
   const b=programOf(S())&&build(ref),m=map();if(!b)return html`<div class="stack">${top('Not found','#/program')}</div>`;
-  const seen=new Set(),v=weekView(S(),today()),d=v.days.find(x=>x.main===ref);
-  return html`<div class="stack">${top(b.name,'#/program')}<p class="mut">About ${minutesOf(b)} minutes${d&&!d.done?` · planned ${niceDate(d.date)}`:''}</p>
+  const v=weekView(S(),today()),d=v.days.find(x=>x.main===ref);
+  return html`<div class="stack">${top(b.name,'#/program')}<p class="mut">About ${minutesOf(b,b.disc)} minutes${d&&!d.done?` · planned ${niceDate(d.date)}`:''}</p>
   <div class="row"><a class="btn main grow" href="#/check/${ref}">${icon('play')}Start now</a>${d&&!d.done&&v.clock.status!=='before'&&html`<button class="btn" data-act="move" data-k="${ref}">Move it</button>`}</div>
-  <section class="card"><ul class="list">${b.items.map(i=>{if(i.t==='set'){if(seen.has(i.ex))return '';seen.add(i.ex);const x=m[i.ex],g=gear(x,i.step);return html`<li><a class="item" href="#/ex/${i.ex}">${fig(x.pose,'thumb')}<span class="grow"><b>${x.name}</b><small>${x.steps[i.step].n}</small><small>${i.of} × ${range(i)}${g.length?` · ${g.join(', ')}`:''}</small></span>${chev}</a></li>`}
-    return html`<li><div class="item">${fig(i.pose,'thumb')}<span class="grow"><b>${i.title||i.name}</b><small>${i.t==='test'?'Test':`${i.sec} s`}</small></span></div></li>`})}</ul></section></div>`;
+  <section class="card"><ul class="list">${inside(b.items).map(i=>{if(i.t==='set'){const x=m[i.ex],g=gear(x,i.step);return html`<li><a class="item" href="#/ex/${i.ex}">${fig(x.pose,'thumb')}<span class="grow"><b>${x.name}</b><small>${x.steps[i.step].n}</small><small>${i.of} × ${range(i)}${g.length?` · ${g.join(', ')}`:''}</small></span>${chev}</a></li>`}
+    return html`<li><div class="item">${fig(i.pose,'thumb')}<span class="grow"><b>${(i.title||i.name).replace(/, (left|right)$/,'')}</b>${i.note&&html`<small>${i.note}</small>`}<small>${i.t==='test'?'Test':lineOf(i)}</small></span></div></li>`})}</ul></section></div>`;
 }
 
 export function exercise(id){
@@ -63,7 +67,7 @@ export function exercise(id){
   const st=stepOf(x),h=historyOf(s,id).filter(e=>e.sets.length),off=s.stopped.includes(id),m=map(),sw=s.swaps[id];
   const same=h.filter(e=>(x.steps[e.step]||x.steps[st]).unit===x.steps[st].unit).slice(-12);
   return html`<div class="stack">${top(x.name,'#/exercises')}${off&&html`<section class="card bad gap3"><h2>Left out for now</h2><p>You had pain with this one. See a doctor or physiotherapist, and bring it back when it feels right.</p><button class="btn" data-act="exBack" data-k="${id}">Bring it back</button></section>`}
-  <section class="card gap3"><div style="max-width:240px;margin:0 auto;width:100%">${moving(x.pose,x.name,{counted:x.steps[st].unit!=='s'})}</div><ol>${x.how.map(t=>html`<li>${t}</li>`)}</ol>${x.avoid.length>0&&html`<p class="mut">Avoid: ${x.avoid.join('; ').toLowerCase()}.</p>`}${gear(x,st).length>0&&html`<p class="mut">You need: ${gear(x,st).join(', ')}.</p>`}</section>
+  <section class="card gap3"><div style="max-width:240px;margin:0 auto;width:100%">${moving(x.pose,x.like||x.name,{counted:x.steps[st].unit!=='s'})}</div><ol>${x.how.map(t=>html`<li>${t}</li>`)}</ol>${x.avoid.length>0&&html`<p class="mut">Avoid: ${x.avoid.join('; ').toLowerCase()}.</p>`}${gear(x,st).length>0&&html`<p class="mut">You need: ${gear(x,st).join(', ')}.</p>`}</section>
   <section class="card"><h2>Steps</h2><ul class="list ladder">${x.steps.map((q,k)=>html`<li class="${k===st?'on':''}"><button class="item" data-act="exStep" data-k="${id}" data-v="${k}" aria-pressed="${k===st?'true':'false'}"><span class="num">${k+1}</span><span class="grow"><b>${q.n}</b><small>${range({...q,side:q.side??x.side})}${q.note?` · ${q.note}`:''}</small></span><span class="tag">${levelText(x,k)}</span></button></li>`)}</ul><p class="mut">Easier, expected and harder compare with this phase of the program. Tap a step to switch.</p></section>
   ${same.length>1&&html`<section class="card gap2"><h2>Average per set (${x.steps[st].unit==='s'?'seconds':'reps'})</h2>${lineChart(same.map(e=>({d:e.date,v:Math.round(10*e.sets.reduce((a,b)=>a+b,0)/e.sets.length)/10,note:x.steps[e.step]?.n||''})),'ex'+id)}</section>`}
   ${h.length>0&&html`<section class="card"><h2>History</h2><table><thead><tr><th>Day</th><th>Step</th><th class="n">Sets</th></tr></thead><tbody>${h.slice(-10).reverse().map(e=>html`<tr><td>${niceDate(e.date)}</td><td>${x.steps[e.step]?.n||''}</td><td class="n">${e.sets.join(', ')}</td></tr>`)}</tbody></table></section>`}
@@ -84,20 +88,16 @@ export function exercises(){
 
 // Program library
 export function programs(){
-  const s=S(),card=p=>{const on=s.active&&s.active.programId===p.id;return html`<section class="card gap3"><div class="row"><div class="grow gap2"><h2>${p.name}</h2><small>${plural(p.weeks,'week')}, ${plural(p.sessions.length,'session')} a week</small></div>${on?html`<span class="tag">Running</span>`:fig(poseOf(p)==='stand'?poseIn({blocks:p.sessions.flatMap(x=>x.blocks)}):poseOf(p),'thumb')}</div>${p.about&&html`<p>${p.about}</p>`}<div class="chips">${!on&&html`<button class="btn main" data-act="prStart" data-k="${p.id}">Start</button>`}${p.custom?html`<a class="btn" href="#/edit/${p.id}">Edit</a><button class="btn" data-act="shSend" data-k="${p.id}">Share</button>`:''}<button class="btn" data-act="prCopy" data-k="${p.id}">Copy</button></div></section>`};
+  const s=S(),card=p=>{const on=running(p),old=!on&&s.active?.programId===p.id&&weekView(s,today()).clock.status!=='finished';return html`<section class="card gap3"><div class="row"><div class="grow gap2"><h2>${p.name}</h2><small>${plural(p.weeks,'week')}, ${plural(p.sessions.length,'session')} a week</small></div>${on||old?html`<span class="tag">Running</span>`:fig(poseOf(p)==='stand'?poseIn({blocks:p.sessions.flatMap(x=>x.blocks)}):poseOf(p),'thumb')}</div>${p.about&&html`<p>${p.about}</p>`}<div class="chips">${!on&&html`<button class="btn main" data-act="prStart" data-k="${p.id}">${old?'Start the new version':'Start'}</button>`}${!p.custom&&html`<a class="btn" href="#/plan/${p.id}">Look inside</a>`}${p.custom?html`<a class="btn" href="#/edit/${p.id}">Edit</a><button class="btn" data-act="shSend" data-k="${p.id}">Share</button>`:''}${p.custom&&html`<button class="btn" data-act="prCopy" data-k="${p.id}">Copy</button>`}</div></section>`};
   return html`<div class="stack">${top('Programs','#/program')}${s.programs.length>0&&html`<h2>Mine</h2>${s.programs.map(card)}<h2>Ready-made</h2>`}${programsOf(s).filter(p=>!p.custom).map(card)}
-  <button class="btn wide" data-act="prNew">${icon('plus')}Create a program</button><button class="btn wide plain" data-act="shOpen">Open a shared file</button></div>`;
+  <button class="btn wide" data-act="prNew">${icon('plus')}Create a program</button><a class="btn wide" href="#/import">${icon('plus')}Import a PDF</a><button class="btn wide plain" data-act="shOpen">Open a shared file</button></div>`;
 }
 const find=id=>programsOf(S()).find(p=>p.id===id);
 // The editor works on a program, or on one workout seen as a program with a single session.
 const target=(s,id)=>{const w=s.workouts.find(x=>x.key===id);return w?{workout:w,sessions:[w],weeks:1}:s.programs.find(x=>x.id===id)};
 const edit=f=>{save(s=>{const p=target(s,ui.editId);if(!p)return;f(p);if(!p.workout&&s.active&&s.active.programId===p.id)s.active.weeks=p.weeks});redraw()};
-const perWeek=p=>{const d=S().about.days;return d&&d!==p.sessions.filter(hasWork).length?d:undefined};
 on({
-  prStart:e=>{const p=find(e.k);if(!p.sessions.some(hasWork)){toast('Add at least one exercise first');return}const mon=mondayOf(today());
-    sheet(html`<div class="stack"><h2>Start ${p.name}</h2><p>${S().active?'This replaces the program that is running. Your log and your steps stay.':'Your log and your steps stay.'}</p>${[[mon,'This week'],[addDays(mon,7),'Next week']].map(([d,l])=>html`<button class="btn wide" data-act="prGo" data-k="${p.id}" data-v="${d}">${l} (${niceDate(d)})</button>`)}<button class="btn wide plain" data-act="close">Cancel</button></div>`)},
-  prGo:e=>{const p=find(e.k),m=map();save(s=>{Object.assign(s.levels,startingLevels(p,s.about.level||2,m,s.levels));s.active={programId:p.id,start:e.v,weeks:p.weeks,breaks:[],perWeek:perWeek(p)};s.moves={}});closeSheet();toast('Program set');go('#/program')},
-  prCopy:e=>{const c=copyProgram(find(e.k),programsOf(S()));save(s=>s.programs.push(c));toast('Copied. This one is yours to change.');go('#/edit/'+c.id)},
+  prCopy:e=>{const c=copyProgram(find(e.k),programsOf(S()),ui.plan?.id===e.k?ui.plan:aboutOf(S()));save(s=>s.programs.push(c));toast('Copied. This one is yours to change.');go('#/edit/'+c.id)},
   prNew:()=>{const p=blankProgram('My program',programsOf(S()));save(s=>s.programs.push(p));go('#/edit/'+p.id)},
   wkPlan:e=>{const w=S().workouts.find(x=>x.key===e.k),p=blankProgram(w.name,programsOf(S()));p.sessions=[fromWorkout(w,'A',0)];save(s=>s.programs.push(p));toast('Now choose the days, and add more sessions if you like');go('#/edit/'+p.id)},
   prDelAsk:e=>sheet(html`<div class="stack"><h2>Delete this program?</h2><p>Your log stays. The program itself cannot be brought back.</p><button class="btn danger wide" data-act="prDel" data-k="${e.k}">Delete</button><button class="btn wide" data-act="close">Cancel</button></div>`),
@@ -107,7 +107,7 @@ const fromWorkout=(w,id,day)=>({id,name:w.name,day,blocks:JSON.parse(JSON.string
 
 // Editor
 const PART={warm:'Warm-up',warm2:'Get ready',flow:'Flow',skill:'Skill',super:'Back to back',finish:'Finisher',straight:'Main part',cool:'Cool-down'};
-const itemRow=(m,i,k)=>{const x=i.ex&&m[i.ex],n=i.ex?x?.name||i.ex:i.title;return html`<li><button class="item" data-act="edItem" data-k="${k}">${fig(x?x.pose:i.pose,'thumb')}<span class="grow"><b>${n}</b><small>${i.ex?`${plural(i.sets,'set')}, ${i.rest} s rest`:`${i.sec} s`}</small></span>${icon2}</button></li>`};
+const itemRow=(m,i,k)=>{const x=i.ex&&m[i.ex],n=i.ex?x?.name||i.ex:i.title;return html`<li><button class="item" data-act="edItem" data-k="${k}">${fig(x?x.pose:i.pose,'thumb')}<span class="grow"><b>${n}</b><small>${i.ex?`${plural(i.sets,'set')}, ${i.rest} s rest`:i.reps?`${i.reps} reps`:`${i.sec} s`}</small></span>${icon2}</button></li>`};
 const icon2=html`<span class="mut ico">${icon('edit')}</span>`;
 const sessionCard=(p,x,si,m)=>html`<section class="card gap3">${!p.workout&&html`<label class="field">Session ${x.id}<input data-in="edS" data-k="${si}" maxlength="60" value="${x.name}"></label><label class="field">Usual day<select data-in="edDay" data-k="${si}">${DAY.map((d,n)=>html`<option value="${n}" ${n===x.day?html`selected`:''}>${d}</option>`)}</select></label>`}
    ${x.blocks.map((b,bi)=>b.items.length>0&&html`<div><small class="eyebrow">${PART[b.kind]}</small><ul class="list">${b.items.map((i,ii)=>itemRow(m,i,`${si}.${bi}.${ii}`))}</ul></div>`)}
@@ -131,7 +131,7 @@ onInput({
 function itemSheet(k){
   const p=target(S(),ui.editId),{list,c}=at(p,k),i=list[c],x=i.ex&&map()[i.ex];
   sheet(html`<div class="stack"><h2>${x?x.name:i.title}</h2>
-   ${i.ex?html`<div class="row between"><span>Sets</span>${stepper('edSets',i.sets,'Sets','sm',k)}</div><div class="row between"><span>Rest</span>${stepper('edRest',`${i.rest} s`,'Rest in seconds','sm',k)}</div>`:html`<div class="row between"><span>Time</span>${stepper('edSec',`${i.sec} s`,'Seconds','sm',k)}</div>`}
+   ${i.ex?html`<div class="row between"><span>Sets</span>${stepper('edSets',i.sets,'Sets','sm',k)}</div><div class="row between"><span>Rest</span>${stepper('edRest',`${i.rest} s`,'Rest in seconds','sm',k)}</div>`:html`${choose('Count','edBy',[['s','Seconds'],['r','Reps']],i.reps?'r':'s',{k,seg:true})}<div class="row between">${i.reps?html`<span>Reps</span>${stepper('edReps',i.reps,'Reps','sm',k)}`:html`<span>Time</span>${stepper('edSec',`${i.sec} s`,'Seconds','sm',k)}`}</div>`}${(i.kg||!i.ex&&heavy(i.title))&&html`<div class="row between"><span>Weight</span>${stepper('edKg',i.kg?`${i.kg} kg`:'–','Weight in kg','sm',k)}</div>`}
    <div class="row"><button class="btn grow" data-act="edMove" data-k="${k}" data-v="-1" ${c?'':html`disabled`}>${icon('up')}Up</button><button class="btn grow" data-act="edMove" data-k="${k}" data-v="1" ${c<list.length-1?'':html`disabled`}>${icon('down')}Down</button></div>
    <button class="btn danger wide" data-act="edRm" data-k="${k}">Remove</button><button class="btn main wide" data-act="close">Done</button></div>`);
 }
@@ -146,7 +146,11 @@ function addSheet(){
 }
 on({
   edItem:e=>itemSheet(e.k),
-  edSets:e=>nudge(e.k,i=>{i.sets=num(i.sets+Number(e.v),1,10,3)}),edRest:e=>nudge(e.k,i=>{i.rest=num(i.rest+15*Number(e.v),0,300,60)}),edSec:e=>nudge(e.k,i=>{i.sec=num(i.sec+(i.sec+Number(e.v)>60?15:5)*Number(e.v),5,1800,30)}),
+  edSets:e=>nudge(e.k,i=>{i.sets=num(i.sets+Number(e.v),1,10,3)}),edRest:e=>nudge(e.k,i=>{i.rest=num(i.rest+15*Number(e.v),0,300,60)}),edSec:e=>nudge(e.k,i=>{i.sec=num(i.sec+(i.sec+Number(e.v)>60?15:5)*Number(e.v),5,5400,30)}),
+  edBy:e=>nudge(e.k,i=>{if(e.v==='r')i.reps??=num(i.sec/3,1,100,10);else{delete i.reps;delete i.clock}}),
+  // The time of the reps follows their number, so the total stays right.
+  edReps:e=>nudge(e.k,i=>{const n=num(i.reps+Number(e.v),1,100,10);if(!i.clock)i.sec=num(i.sec/i.reps*n,5,5400,30);i.reps=n}),
+  edKg:e=>nudge(e.k,i=>{i.kg=i.kg?clampKg(i.kg+Number(e.v),i.kg):suggestedKg(keyOf(i.title),1)}),
   edMove:e=>{const d=Number(e.v),k=e.k.split('.');edit(p=>{const o=at(p,e.k),[i]=o.list.splice(o.c,1);o.list.splice(o.c+d,0,i)});k[2]=Number(k[2])+d;itemSheet(k.join('.'))},
   edRm:e=>{closeSheet();edit(p=>{const o=at(p,e.k);o.list.splice(o.c,1)})},
   edAdd:e=>{ui.add={si:Number(e.k),kind:'ex',part:'straight'};addSheet()},edKind:e=>{ui.add.kind=e.v;addSheet()},edPart:e=>{ui.add.part=e.v;addSheet()},

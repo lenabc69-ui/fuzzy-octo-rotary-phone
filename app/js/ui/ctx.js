@@ -5,8 +5,10 @@ import {TESTS} from '../content/tests.js';
 import {isoToday,addDays} from '../engine/dates.js';
 import {historyOf,levelOf} from '../engine/insight.js';
 import {buildSession,gentleSession,estimate} from '../engine/session.js';
-import {weekView,easeNow,programOf} from '../engine/today.js';
+import {weekView,easeNow,programOf,aboutOf} from '../engine/today.js';
 import {levelName} from '../engine/levels.js';
+import {waitFor} from '../engine/wait.js';
+import {personal} from '../engine/adapt.js';
 import {html} from './dom.js';
 
 let box,blocked=false;try{box=window.localStorage;box.getItem('x')}catch{blocked=true;const m={};box={getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=v},removeItem:k=>delete m[k]}}
@@ -29,8 +31,8 @@ export const levelText=(x,step)=>levelName(x,step,phaseNow());
 export function build(ref,{version=30,light='green'}={}){
   const s=S(),p=programOf(s);if(ref==='gentle')return gentleSession(p||{gentle:[]});
   const v=weekView(s,today()),test=v&&v.tests[ref];
-  const o={version,light,week:v?v.clock.week:5,ease:easeNow(s,today()),levels:s.levels,map:map(),swaps:s.swaps,stopped:s.stopped,history:id=>historyOf(s,id)};
-  const b=buildSession(p,ref,o);if(!b)return null;
+  const o={version,light,week:v?v.weekOf[ref]??v.clock.week:5,about:p.levels?aboutOf(s):null,ease:easeNow(s,today()),levels:s.levels,map:map(),swaps:s.swaps,stopped:s.stopped,history:id=>historyOf(s,id)};
+  const b=buildSession(p,ref,o);if(!b)return null;if(p.disc)b.disc=p.disc;if(p.levels){b.level=o.about.level;if(p.disc!=='running')b.items=personal(b.items,s,b.level)}
   if(test){
     const warm=b.items.filter(i=>i.t==='timed').slice(0,version===30?5:4);
     return {...b,name:test==='T1'?'Test day 1: upper body and skills':'Test day 2: legs, core and mobility',version:30,test,items:[...warm,...TESTS.filter(t=>t.day===Number(test[1])).map(t=>({t:'test',...t}))]};
@@ -40,7 +42,8 @@ export function build(ref,{version=30,light='green'}={}){
 }
 // A workout of your own is one session without a program around it.
 export const buildWorkout=w=>{const s=S();return buildSession({sessions:[w],custom:true},w.id,{version:30,light:'green',week:5,levels:s.levels,map:map(),swaps:{},stopped:s.stopped,history:id=>historyOf(s,id)})};
-export const minutesOf=b=>b.test?30:Math.round(estimate(b)/60);
+export const waitOf=disc=>waitFor(S().settings,disc);
+export const minutesOf=(b,disc)=>b.test?30:Math.round(estimate(b,waitOf(disc))/60);
 export const range=(i,unit=i.unit)=>`${i.lo}${i.hi>i.lo?`–${i.hi}`:''}${unit==='s'?' s':' reps'}${i.side?' each side':''}`;
 export const gear=(x,step)=>[...new Set([...(x.eq||[]),...(x.steps[step]?.eq||[])])];
 export const stepOf=x=>levelOf(S(),x);

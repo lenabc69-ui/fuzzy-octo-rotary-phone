@@ -17,14 +17,14 @@ const session=(x,i,ids)=>{
     return {kind:b.kind,items:list(b.items,120).map(o=>{
       if(!isObj(o))no();
       if(o.ex!=null){if(typeof o.ex!=='string'||!ids.has(o.ex))no();return {ex:ids.get(o.ex),sets:int(o.sets,1,10),rest:int(o.rest,0,300)}}
-      return {title:text(o.title,80,true),sec:int(o.sec,5,1800),pose:pose(o.pose),note:text(o.note,200)};
+      return {title:text(o.title,80,true),sec:int(o.sec,5,5400),...(o.reps!=null?{reps:int(o.reps,1,100)}:{}),...(o.kg!=null?{kg:int(o.kg,1,100)}:{}),...(o.clock===true?{clock:true}:{}),pose:pose(o.pose),note:text(o.note,200),...(o.like?{like:text(o.like,80)}:{})};
     })};
   })};
 };
 const exercise=(e,id)=>{
   if(!isObj(e))no();
-  const steps=list(e.steps,20).map(s=>{if(!isObj(s))no();const lo=int(s.lo,1,300);return {n:text(s.n,80,true),lo,hi:Math.max(lo,int(s.hi,1,300)),unit:s.unit==='s'?'s':'reps'}});if(!steps.length)no();
-  return {id,name:text(e.name,60,true),area:'Mine',eq:[],pose:pose(e.pose),side:e.side===true,expected:[0,0,0],start:0,swaps:[],how:lines(e.how,10),avoid:lines(e.avoid,6),steps};
+  const steps=list(e.steps,20).map(s=>{if(!isObj(s))no();const top=s.unit==='s'?1800:300,lo=int(s.lo,1,top);return {n:text(s.n,80,true),lo,hi:Math.max(lo,int(s.hi,1,top)),unit:s.unit==='s'?'s':'reps'}});if(!steps.length)no();
+  return {id,name:text(e.name,60,true),...(e.like?{like:text(e.like,80)}:{}),area:'Mine',eq:[],pose:pose(e.pose),side:e.side===true,expected:[0,0,0],start:0,swaps:[],how:lines(e.how,10),avoid:lines(e.avoid,6),steps};
 };
 const own=(sessions,exercises)=>{const used=new Set(sessions.flatMap(s=>s.blocks.flatMap(b=>b.items.map(i=>i.ex))));return exercises.filter(e=>used.has(e.id))};
 
